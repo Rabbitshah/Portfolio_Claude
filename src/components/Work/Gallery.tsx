@@ -37,11 +37,7 @@ export function Gallery({ items, road, cards, chips }: Props) {
         dimmed={dimmed}
       />
       <div className={styles.narrowOnly}>
-        <PitLane
-          boards={road.filter((it) => it.board).map((it) => it.slug)}
-          cards={visibleCards}
-          count={cards.length}
-        />
+        <PitLane cards={visibleCards} count={cards.length} />
       </div>
     </>
   );

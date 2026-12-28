@@ -4,8 +4,6 @@ import styles from "./PitLane.module.css";
 type Props = {
   cards: PitCardData[];
   count?: number;
-  // Projects with an exploded view. A card without its own link opens it.
-  boards?: readonly string[];
 };
 
 function CardContent({ card }: { card: PitCardData }) {
@@ -31,7 +29,7 @@ function CardContent({ card }: { card: PitCardData }) {
   );
 }
 
-export function PitLane({ cards, count = cards.length, boards = [] }: Props) {
+export function PitLane({ cards, count = cards.length }: Props) {
   return (
     <section aria-label="More projects" className={styles.lane}>
       <div className={styles.divider}>
@@ -43,7 +41,7 @@ export function PitLane({ cards, count = cards.length, boards = [] }: Props) {
       </div>
       <div className={styles.grid}>
         {cards.map((card) =>
-          !card.href && boards.includes(card.slug) ? (
+          !card.href ? (
             <a
               key={card.slug}
               data-pit-card
@@ -53,7 +51,7 @@ export function PitLane({ cards, count = cards.length, boards = [] }: Props) {
             >
               <CardContent card={card} />
             </a>
-          ) : card.href ? (
+          ) : (
             <a
               key={card.slug}
               data-pit-card
@@ -65,15 +63,6 @@ export function PitLane({ cards, count = cards.length, boards = [] }: Props) {
             >
               <CardContent card={card} />
             </a>
-          ) : (
-            <article
-              key={card.slug}
-              data-pit-card
-              data-title={card.title}
-              className={styles.card}
-            >
-              <CardContent card={card} />
-            </article>
           ),
         )}
       </div>

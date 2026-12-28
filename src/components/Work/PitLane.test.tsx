@@ -100,22 +100,15 @@ describe("PitLane", () => {
     expect(container.textContent).toContain("The pit lane · 2 more projects");
   });
 
-  it("links only cards with a real URL, never '#'", () => {
+  it("links out with a real URL, else to the project page, never '#'", () => {
     const { container } = render(<PitLane cards={cards} />);
     const all = Array.from(container.querySelectorAll("[data-pit-card]"));
     for (const [index, el] of all.entries()) {
-      const href = cards[index]?.href;
-      if (href) {
-        expect(el.tagName).toBe("A");
-        expect(el.getAttribute("href")).toBe(href);
-        expect(el.getAttribute("target")).toBe("_blank");
-        expect(el.getAttribute("rel")).toBe("noopener noreferrer");
-      } else {
-        expect(el.tagName).toBe("ARTICLE");
-        expect(el.querySelector("a")).toBeNull();
-      }
+      const { href, slug } = cards[index]!;
+      expect(el.tagName).toBe("A");
+      expect(el.getAttribute("href")).toBe(href ?? `/projects/${slug}`);
+      expect(el.getAttribute("target")).toBe(href ? "_blank" : null);
     }
-    expect(container.querySelectorAll("a")).toHaveLength(2);
     expect(container.querySelector('a[href="#"]')).toBeNull();
   });
 

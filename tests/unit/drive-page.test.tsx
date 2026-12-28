@@ -80,7 +80,7 @@ describe("/drive page", () => {
     const text = document.body.textContent ?? "";
     expect(text).toContain("Scores stay in your browser.");
     expect(text).not.toMatch(/backend/i);
-    expect(screen.queryByRole("button", { name: "Throttle" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Accelerate" })).toBeNull();
   });
 
   it("takes keys only on the canvas and Escape returns to the menu", () => {
@@ -178,11 +178,11 @@ describe("/drive page", () => {
   it("adds hold buttons for a coarse pointer", () => {
     stubPointer(true);
     render(<DrivePage />);
-    for (const name of ["Throttle", "Brake", "Steer left", "Steer right"]) {
+    for (const name of ["Accelerate", "Brake"]) {
       expect(screen.getByRole("button", { name })).toBeTruthy();
     }
     press("Start engine");
-    fireEvent.pointerDown(screen.getByRole("button", { name: "Throttle" }));
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Accelerate" }));
     run(600);
     expect(screen.getAllByText(/Wall contact/)).toHaveLength(1);
   });

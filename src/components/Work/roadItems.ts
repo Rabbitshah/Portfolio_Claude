@@ -39,7 +39,7 @@ export function toRoadItems(
       stack: project.stack,
       summary: project.short,
       link: linkOf(project),
-      ...(boards.includes(project.slug) ? { board: true } : {}),
+      ...(boards.includes(project.slug) ? { board: true } : { soon: true }),
       ...(project.status === "in-progress" ? { status: "In progress" } : {}),
       ...(project.category ? { category: project.category } : {}),
       side,

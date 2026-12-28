@@ -7,7 +7,9 @@ import Link from "next/link";
 import { TRACKS, createCar, step } from "@/lib/drive/engine";
 import type { Car, Keys } from "@/lib/drive/engine";
 import { loadScores, sanitizeName, saveScore } from "@/lib/drive/scores";
+import { steerFromTilt } from "@/lib/drive/tilt";
 import { drawScene } from "./draw";
+import { Joystick } from "./Joystick";
 import styles from "./Drive.module.css";
 
 type Mode = "menu" | "countdown" | "play" | "over";
@@ -18,6 +20,8 @@ type Game = {
   car: Car | null;
   keys: Keys;
   touch: Keys;
+  // Steering from the phone's sensors; 0 while tilt is off.
+  tilt: number;
   raf: number;
   timer: number;
   countStart: number;
@@ -39,7 +43,7 @@ type Result = {
 const NAME_KEY = "circuit:name";
 const ZERO_HUD = { score: 0, laps: 0, kmh: 0 };
 
-const KEY_MAP: Record<string, keyof Keys> = {
+const KEY_MAP: Record<string, "up" | "down" | "left" | "right"> = {
   w: "up",
   arrowup: "up",
   s: "down",
@@ -51,10 +55,8 @@ const KEY_MAP: Record<string, keyof Keys> = {
 };
 
 const HOLD_BUTTONS = [
-  { key: "left", label: "Steer left" },
-  { key: "right", label: "Steer right" },
   { key: "down", label: "Brake" },
-  { key: "up", label: "Throttle" },
+  { key: "up", label: "Accelerate" },
 ] as const;
 
 const COARSE = "(pointer: coarse)";
@@ -87,6 +89,7 @@ export function Drive({ embedded = false }: { embedded?: boolean }) {
     car: null,
     keys: {},
     touch: {},
+    tilt: 0,
     raf: 0,
     timer: 0,
     countStart: 0,
@@ -105,6 +108,79 @@ export function Drive({ embedded = false }: { embedded?: boolean }) {
     () => false,
   );
   const coarse = useSyncExternalStore(subscribeCoarse, isCoarse, () => false);
+  const [full, setFull] = useState(false);
+  const [tilt, setTilt] = useState(false);
+  const [tiltNote, setTiltNote] = useState("");
+  const playRef = useRef<HTMLDivElement>(null);
+
+  // Real full screen where the browser allows it. iPhones do not, so the class below
+  // also covers the window.
+  function enterFull() {
+    setFull(true);
+    if (document.fullscreenElement) return;
+    void playRef.current?.requestFullscreen?.().catch(() => {});
+  }
+
+  function exitFull() {
+    setFull(false);
+    if (document.fullscreenElement)
+      void document.exitFullscreen?.().catch(() => {});
+  }
+
+  useEffect(() => {
+    if (!full) return;
+    const onChange = () => {
+      if (!document.fullscreenElement) setFull(false);
+    };
+    document.addEventListener("fullscreenchange", onChange);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("fullscreenchange", onChange);
+      document.body.style.overflow = overflow;
+    };
+  }, [full]);
+
+  useEffect(() => {
+    if (!tilt) return;
+    const g = game.current;
+    let heard = false;
+    const onTilt = (event: DeviceOrientationEvent) => {
+      if (event.beta === null || event.gamma === null) return;
+      heard = true;
+      setTiltNote("");
+      g.tilt = steerFromTilt(
+        event.beta,
+        event.gamma,
+        window.screen.orientation?.angle ?? 0,
+      );
+    };
+    window.addEventListener("deviceorientation", onTilt);
+    const wait = window.setTimeout(() => {
+      if (!heard) setTiltNote("No tilt sensor found. Use the stick.");
+    }, 1500);
+    return () => {
+      window.removeEventListener("deviceorientation", onTilt);
+      window.clearTimeout(wait);
+      g.tilt = 0;
+    };
+  }, [tilt]);
+
+  async function toggleTilt() {
+    setTiltNote("");
+    if (tilt) return setTilt(false);
+    // iPhones ask first, and only straight after a tap.
+    const sensor = window.DeviceOrientationEvent as unknown as
+      { requestPermission?: () => Promise<string> } | undefined;
+    if (sensor?.requestPermission) {
+      const answer = await sensor.requestPermission().catch(() => "denied");
+      if (answer !== "granted") {
+        setTiltNote("Motion access was not allowed. Use the stick.");
+        return;
+      }
+    }
+    setTilt(true);
+  }
 
   useEffect(() => {
     const g = game.current;
@@ -151,8 +227,9 @@ export function Drive({ embedded = false }: { embedded?: boolean }) {
         {
           up: keys.up || touch.up,
           down: keys.down || touch.down,
-          left: keys.left || touch.left,
-          right: keys.right || touch.right,
+          left: keys.left,
+          right: keys.right,
+          steer: g.tilt || touch.steer,
         },
         dt,
       );
@@ -184,6 +261,7 @@ export function Drive({ embedded = false }: { embedded?: boolean }) {
 
   function start() {
     const g = game.current;
+    enterFull();
     halt(g);
     g.car = createCar(TRACKS[g.track]!);
     g.mode = "countdown";
@@ -253,6 +331,7 @@ export function Drive({ embedded = false }: { embedded?: boolean }) {
     if (down && pressed === "escape") {
       event.preventDefault();
       toMenu();
+      exitFull();
       return;
     }
     const key = KEY_MAP[pressed];
@@ -306,7 +385,17 @@ export function Drive({ embedded = false }: { embedded?: boolean }) {
       </header>
 
       <div className={styles.layout}>
-        <div className={styles.play}>
+        <div
+          ref={playRef}
+          className={full ? `${styles.play} ${styles.full}` : styles.play}
+          data-full={full || undefined}
+          data-mode={mode}
+        >
+          {full && (
+            <button type="button" className={styles.leave} onClick={exitFull}>
+              Exit full screen
+            </button>
+          )}
           <div className={styles.stage} data-drive-stage="">
             <div className={styles.screen}>
               <canvas
@@ -554,6 +643,21 @@ export function Drive({ embedded = false }: { embedded?: boolean }) {
 
           {coarse && (
             <div className={styles.pad}>
+              {!tilt && (
+                <Joystick
+                  onSteer={(value) => {
+                    game.current.touch.steer = value;
+                  }}
+                />
+              )}
+              <button
+                type="button"
+                className={styles.tilt}
+                aria-pressed={tilt}
+                onClick={toggleTilt}
+              >
+                Tilt steering: {tilt ? "on" : "off"}
+              </button>
               {HOLD_BUTTONS.map(({ key, label }) => (
                 <button
                   key={key}
@@ -590,6 +694,11 @@ export function Drive({ embedded = false }: { embedded?: boolean }) {
                   {label}
                 </button>
               ))}
+              {tiltNote && (
+                <p role="status" className={styles.tiltNote}>
+                  {tiltNote}
+                </p>
+              )}
             </div>
           )}
         </div>

@@ -36,6 +36,8 @@ export type Keys = {
   down?: boolean;
   left?: boolean;
   right?: boolean;
+  // Analog steering from -1 to 1. It wins over left and right.
+  steer?: number;
 };
 
 const W = 960;
@@ -167,7 +169,9 @@ export function step(
   car.v *= Math.pow(0.985, dt);
   car.v = Math.max(-2, Math.min(track.max, car.v));
   car.top = Math.max(car.top, Math.abs(car.v));
-  const steer = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+  const steer = keys.steer
+    ? Math.max(-1, Math.min(1, keys.steer))
+    : (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
   car.ang +=
     steer *
     0.055 *

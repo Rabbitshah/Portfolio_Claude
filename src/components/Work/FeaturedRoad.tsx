@@ -16,6 +16,8 @@ export type RoadItem = Omit<FeaturedProject, "depth"> & {
   link?: { href: string; label: string } | null;
   // Set on a parked project that also has an exploded view.
   board?: boolean;
+  // Set when the exploded view page only says it is coming soon.
+  soon?: boolean;
 };
 
 type Props = {
@@ -353,6 +355,14 @@ export function FeaturedRoad({ items, children, dimmed = [] }: Props) {
                       rel="noopener noreferrer"
                     >
                       {selected.link.label}
+                    </a>
+                  )}
+                  {selected?.soon && (
+                    <a
+                      href={`/projects/${selected.slug}`}
+                      className={styles.cta}
+                    >
+                      Exploded view: coming soon
                     </a>
                   )}
                   {selected?.status && (
