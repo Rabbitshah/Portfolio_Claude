@@ -40,7 +40,7 @@ describe("Footer links", () => {
   it("has four pill links with the right hrefs and labels", () => {
     const links = [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
     expect(links).toHaveLength(4);
-    expect(links[3]?.[1]).toContain('href="/drive"');
+    expect(links[3]?.[1]).toContain('href="#drive"');
     expect(links[3]?.[2]).toBe("Drive mode");
     expect(links[0]?.[1]).toContain(`href="mailto:${site.contact.email}"`);
     expect(links[0]?.[2]).toBe("Email me");

@@ -84,7 +84,7 @@ export const projects: Project[] = [
     order: 3,
     short:
       "Exam-prep dashboard with a backlog system. Missed minutes roll into future targets, capped at 2× a day.",
-    deep: "Exam-prep dashboard. Missed study minutes roll into future targets with a 2× daily cap. A node-cron job closes the day at 00:01 UTC if you forget. Silent JWT refresh through an Axios interceptor that queues and replays blocked 401 requests. Includes a 960-word GRE flashcard tool.",
+    deep: "Exam-prep dashboard. Missed study minutes roll into future targets with a 2× daily cap. A node-cron job closes the day at 00:01 UTC if you forget. Silent JWT refresh through an Axios interceptor that retries a request after a 401. Includes a 960-word GRE flashcard tool.",
     features: [
       "Backlog carry-over with a 2× daily cap",
       "Double-safety end-of-day: manual lock in the UI plus a node-cron job at 00:01 UTC",
@@ -168,15 +168,15 @@ export const projects: Project[] = [
     visible: true,
     order: 6,
     short:
-      "Mental health check-in chatbot on FastAPI and the OpenAI API, with Redis caching to cut LLM costs.",
-    deep: "Check-in chatbot with context-aware replies. FastAPI backend on the OpenAI API, with Redis storing conversation history to cut LLM costs. Prompt logic keeps replies supportive. Fully containerised.",
+      "Mental health check-in chatbot on FastAPI and Google Gemini, with a fixed safety reply for crisis messages.",
+    deep: "Check-in chatbot that replies with chat history as context. FastAPI backend on Google Gemini and PostgreSQL, with optional Redis caching. Crisis messages get a fixed reply with helplines instead of a model reply.",
     features: [
-      "Context-aware replies through a FastAPI backend",
-      "Redis stores conversation history to reduce LLM inference cost",
-      "Prompt logic tuned to stay supportive and appropriate",
-      "Docker containerisation",
+      "Replies use the recent messages of the chat as context",
+      "Crisis wording triggers a fixed reply with helpline numbers",
+      "Chat history, mood log, journal and safety plan",
+      "Rate limits and security headers on the API",
     ],
-    stack: ["React", "FastAPI", "Redis", "Docker", "OpenAI API"],
+    stack: ["React", "FastAPI", "PostgreSQL", "Redis", "Gemini API"],
     visual: "chat",
     // The old file used a placeholder image ("underdev.png"). Real screenshots are better than a mock.
     links: {},

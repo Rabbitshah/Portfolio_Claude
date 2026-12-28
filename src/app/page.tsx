@@ -1,5 +1,6 @@
 import { About } from "@/components/About/About";
 import { Certifications } from "@/components/Certifications/Certifications";
+import { DriveSection } from "@/components/Drive/DriveSection";
 import { Experience } from "@/components/Experience/Experience";
 import { Footer } from "@/components/Footer/Footer";
 import { Hero } from "@/components/Hero/Hero";
@@ -47,6 +48,11 @@ export default function Home() {
         <section id="skills" aria-label="Skills">
           <Skills />
         </section>
+        {PAGES_LIVE.drive && (
+          <section id="drive" aria-label="Drive mode">
+            <DriveSection />
+          </section>
+        )}
       </main>
       <footer id="contact" aria-label="Contact">
         <Footer />

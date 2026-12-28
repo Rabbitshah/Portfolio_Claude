@@ -292,8 +292,11 @@ test.describe("without JavaScript", () => {
 
 test("Drive mode is linked from the home page", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Drive mode" }).click();
-  await expect(page).toHaveURL(/\/drive$/);
+  await page.getByRole("link", { name: "Drive mode", exact: true }).click();
+  await expect(page).toHaveURL(/#drive$/);
+  await expect(
+    page.getByRole("button", { name: "Start engine" }),
+  ).toBeVisible();
 });
 
 test("the board caption stays above its buttons on wide screens", async ({

@@ -43,7 +43,7 @@ export function Footer() {
             LinkedIn ↗
           </a>
           {PAGES_LIVE.drive && (
-            <a href="/drive" className={styles.outline}>
+            <a href="#drive" className={styles.outline}>
               Drive mode
             </a>
           )}

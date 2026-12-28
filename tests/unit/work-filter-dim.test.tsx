@@ -34,17 +34,21 @@ describe("filter chips dim the featured projects", () => {
     for (const [label, dimmed] of [...CASES, CASES[0]!]) {
       fireEvent.click(screen.getByRole("button", { name: label }));
 
-      expect(
-        panelTitles(container, '[data-panel][data-dimmed="true"]'),
-      ).toEqual(dimmed);
+      const dimmedPanels = panelTitles(
+        container,
+        '[data-panel][data-dimmed="true"]',
+      );
+      expect(dimmedPanels.filter((t) => TITLES.includes(t!))).toEqual(dimmed);
       expect(
         cardTitles(container, '[data-feature-card][data-dimmed="true"]'),
       ).toEqual(dimmed);
       // Matching ones have no attribute at all, and nothing leaves the DOM.
       expect(container.querySelectorAll("[data-dimmed]")).toHaveLength(
-        dimmed.length * 2,
+        dimmed.length + dimmedPanels.length,
       );
-      expect(panelTitles(container, "[data-panel]")).toEqual(TITLES);
+      expect(panelTitles(container, "[data-panel]").slice(0, 3)).toEqual(
+        TITLES,
+      );
       expect(cardTitles(container, "[data-feature-card]")).toEqual(TITLES);
     }
   });

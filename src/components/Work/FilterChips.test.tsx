@@ -90,7 +90,7 @@ describe("Work filtering", () => {
     const { container } = render(<Work />);
     fireEvent.click(screen.getByRole("button", { name: "Game · 2" }));
 
-    expect(container.querySelectorAll("[data-panel]")).toHaveLength(3);
+    expect(container.querySelectorAll("[data-panel]")).toHaveLength(11);
     expect(container.textContent).toContain("The pit lane · 8 more projects");
     expect(container.textContent).toContain("10 / 11");
     expect(container.textContent).toContain("11 / 11");

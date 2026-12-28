@@ -30,7 +30,7 @@ export const log: LogEntry[] = [
   },
   {
     date: "2025-08",
-    text: "Shipped the AI mental health chatbot (FastAPI, Redis, OpenAI API).",
+    text: "Shipped the AI mental health chatbot (FastAPI, Redis, Gemini API).",
   },
   {
     date: "2025",

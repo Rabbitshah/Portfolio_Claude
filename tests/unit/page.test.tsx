@@ -87,7 +87,7 @@ it("renders the Experience section with an h2 inside #experience", () => {
 });
 
 it.skipIf(!PAGES_LIVE.gallery)(
-  "renders the featured road with three panels inside #projects",
+  "renders the featured road with every project on the road inside #projects",
   () => {
     const { container } = render(<Home />);
     expect(container.querySelector("section#projects h2")?.textContent).toBe(
@@ -95,7 +95,7 @@ it.skipIf(!PAGES_LIVE.gallery)(
     );
     expect(
       container.querySelectorAll("section#projects [data-panel]"),
-    ).toHaveLength(3);
+    ).toHaveLength(11);
   },
 );
 

@@ -140,7 +140,7 @@ it("flies to the project before the pit pass opens", async () => {
   const { stage } = setup();
   fireEvent.keyDown(stage, { key: "Enter" });
   expect(screen.queryByRole("dialog")).toBeNull();
-  expect(stage.textContent).toContain("Flying to project…");
+  expect(stage.textContent).toContain("Opening…");
   const dialog = await screen.findByRole(
     "dialog",
     { name: "Mafia Night" },
@@ -154,7 +154,7 @@ it("cancels the flight with Escape", async () => {
   const { stage } = setup();
   fireEvent.keyDown(stage, { key: "Enter" });
   fireEvent.keyDown(stage, { key: "Escape" });
-  expect(stage.textContent).not.toContain("Flying to project…");
+  expect(stage.textContent).not.toContain("Opening…");
   await new Promise((resolve) => setTimeout(resolve, 900));
   expect(screen.queryByRole("dialog")).toBeNull();
 });

@@ -21,7 +21,8 @@
   height: 200px;
   display: flex;
   align-items: flex-end;
-  justify-content: center;
+  /* Parked on the right: centred, it covered the last link. */
+  justify-content: flex-end;
 }
 .heading {
   position: absolute;
@@ -87,6 +88,7 @@
   width: 170px;
   height: 78px;
   margin-bottom: -2px;
+  margin-right: var(--pad);
 }
 .car > div {
   position: absolute;
@@ -321,6 +323,7 @@
     align-self: center;
     flex: none;
     margin-top: 32px;
+    margin-right: 0;
   }
 }
 

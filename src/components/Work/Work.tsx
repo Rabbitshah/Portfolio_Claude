@@ -1,7 +1,12 @@
-import { featuredProjects, visibleProjects } from "@/lib/content";
+import {
+  featuredProjects,
+  visibleProjects,
+  explodedBoards,
+} from "@/lib/content";
 import type { Chip, FilterValue, ProjectCategory } from "./FilterChips";
 import { Gallery } from "./Gallery";
 import { toPitCards } from "./pitCards";
+import { toRoadItems } from "./roadItems";
 
 const CATEGORIES: readonly ProjectCategory[] = [
   "Full-stack",
@@ -26,5 +31,16 @@ export function Work() {
     count: countFor(value),
   }));
 
-  return <Gallery items={featuredProjects} cards={cards} chips={chips} />;
+  return (
+    <Gallery
+      items={featuredProjects}
+      road={toRoadItems(
+        featuredProjects,
+        rest,
+        explodedBoards.map((b) => b.slug),
+      )}
+      cards={cards}
+      chips={chips}
+    />
+  );
 }

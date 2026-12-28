@@ -7,8 +7,19 @@ import type { FeaturedProject } from "@/lib/content";
 import { markArrival, prefersStill } from "./arrival";
 import styles from "./FeaturedRoad.module.css";
 
+// A project on the road. Featured ones open their exploded view; the rest carry a link if they
+// have one.
+export type RoadItem = Omit<FeaturedProject, "depth"> & {
+  depth: number;
+  summary?: string;
+  status?: string;
+  link?: { href: string; label: string } | null;
+  // Set on a parked project that also has an exploded view.
+  board?: boolean;
+};
+
 type Props = {
-  items: FeaturedProject[];
+  items: RoadItem[];
   children?: ReactNode;
   dimmed?: readonly string[];
 };
@@ -37,29 +48,28 @@ const isNarrow = () =>
 
 type Phase = "idle" | "flying" | "open" | "closing";
 
-// Where a panel sits on the road. Same numbers as the canvas.
-function position(item: FeaturedProject) {
-  return {
-    x: item.side * (item.depth === 0 ? 470 : 430),
-    y: item.depth === 0 ? 240 : 0,
-    z: -420 * item.depth,
-  };
-}
+// Parking spots, indexed by depth: distance from the centre line, top edge and size on screen.
+const SPOTS = [
+  { sx: 505, top: 290, s: 0.85 },
+  { sx: 500, top: 80, s: 0.68 },
+  { sx: 285, top: 80, s: 0.62 },
+  { sx: 105, top: 80, s: 0.55 },
+  { sx: 290, top: 300, s: 0.55 },
+  { sx: 285, top: 465, s: 0.5 },
+] as const;
 
-// flat: the panel being flown to turns to face the camera.
-function panelTransform(
-  item: FeaturedProject,
-  on: boolean,
-  flat: boolean,
-): string {
-  const { x, y, z } = position(item);
-  const r = flat ? 0 : item.side < 0 ? (on ? 12 : 24) : on ? -12 : -24;
-  return `translate3d(${x}px,${y - (on ? 22 : 0)}px,${z + (on ? 60 : 0)}px) rotateY(${r}deg)`;
-}
+// The main frame, where the selected project walks to.
+const MAIN = "translate3d(0px,200px,180px) rotateY(0deg)";
 
-function cameraTransform(item: FeaturedProject): string {
-  const { x, y, z } = position(item);
-  return `translate3d(${-x}px,${120 - y}px,${520 - z}px)`;
+// Turns a spot on screen back into 3D. 1400 and 141 match .scene's perspective and origin.
+function panelTransform(item: RoadItem, on: boolean): string {
+  if (on) return MAIN;
+  const spot = SPOTS[item.depth] ?? SPOTS[SPOTS.length - 1]!;
+  const x = (item.side * spot.sx) / spot.s;
+  const y = (spot.top - 141) / spot.s + 81;
+  const z = 1400 - 1400 / spot.s;
+  const turn = item.side < 0 ? 18 : -18;
+  return `translate3d(${Math.round(x)}px,${Math.round(y)}px,${Math.round(z)}px) rotateY(${turn}deg)`;
 }
 
 export function FeaturedRoad({ items, children, dimmed = [] }: Props) {
@@ -74,13 +84,16 @@ export function FeaturedRoad({ items, children, dimmed = [] }: Props) {
   const selected = items.find((it) => it.slug === slug) ?? items[0];
   const away = phase !== "idle";
   const open = phase === "open" || phase === "closing";
-  const slot = selected
-    ? (1 - selected.depth) * 2 + (selected.side < 0 ? 1 : 2)
+  const row = selected
+    ? selected.depth < 2
+      ? 1 - selected.depth
+      : selected.depth
     : 0;
+  const slot = selected ? row * 2 + (selected.side < 0 ? 1 : 2) : 0;
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  // Fly down the road, then open the pit pass (docs/design/canvas/Work-FlyTo.dc.html).
+  // Zoom into the main frame, then open the pit pass (docs/design/canvas/Work-FlyTo.dc.html).
   function fly() {
     if (away) return;
     if (prefersStill()) {
@@ -123,7 +136,7 @@ export function FeaturedRoad({ items, children, dimmed = [] }: Props) {
     const key = event.key.toLowerCase();
     if (key === "w" || key === "arrowup") {
       event.preventDefault();
-      go(side, Math.min(1, depth + 1));
+      go(side, depth + 1);
     } else if (key === "s" || key === "arrowdown") {
       event.preventDefault();
       go(side, Math.max(0, depth - 1));
@@ -159,9 +172,7 @@ export function FeaturedRoad({ items, children, dimmed = [] }: Props) {
             Chapter 03 / Gallery straight
           </p>
           <h2 className={styles.title}>Selected work</h2>
-          <p className={styles.intro}>
-            Scroll the road. Three featured, then the pit lane.
-          </p>
+          <p className={styles.intro}>Three featured, then the pit lane.</p>
           {children}
         </div>
         <div className={styles.help}>
@@ -174,9 +185,9 @@ export function FeaturedRoad({ items, children, dimmed = [] }: Props) {
             <span className={styles.enter}>+ Enter</span>
           </div>
           <p className={styles.helpText}>
-            Three featured projects on the road. Click here, then W and S move
-            down the road, A and D switch sides, Enter opens the window. The
-            rest are in the pit lane below.
+            Every project is parked on the road. Click one to bring it up front,
+            click it again for its ticket. Or click here, then use W A S D and
+            Enter.
           </p>
         </div>
       </header>
@@ -184,9 +195,7 @@ export function FeaturedRoad({ items, children, dimmed = [] }: Props) {
       <div className={styles.scene} aria-hidden="true">
         <div
           className={styles.space}
-          style={
-            away && selected ? { transform: cameraTransform(selected) } : {}
-          }
+          style={away ? { transform: "translate3d(0px,-40px,220px)" } : {}}
         >
           <div className={styles.road}>
             <div className={styles.dashes} />
@@ -202,7 +211,7 @@ export function FeaturedRoad({ items, children, dimmed = [] }: Props) {
                 data-dimmed={dimmed.includes(item.slug) ? "true" : undefined}
                 className={styles.panel}
                 style={{
-                  transform: panelTransform(item, on, on && away),
+                  transform: panelTransform(item, on),
                   ...(away && !on ? { opacity: 0.25 } : {}),
                 }}
                 // Pointer only: keyboard users have the stage keys and the Open button.
@@ -251,7 +260,7 @@ export function FeaturedRoad({ items, children, dimmed = [] }: Props) {
           className={styles.openBtn}
           onClick={fly}
         >
-          {phase === "flying" ? "Flying to project…" : "Enter ↵ to open"}
+          {phase === "flying" ? "Opening…" : "Enter ↵ to open"}
         </button>
       </div>
 
@@ -302,6 +311,11 @@ export function FeaturedRoad({ items, children, dimmed = [] }: Props) {
                 <p className={`${styles.fade} ${styles.ticketStack}`}>
                   {selected?.stack.join(" · ")}
                 </p>
+                {selected?.summary && (
+                  <p className={`${styles.fade} ${styles.ticketSub}`}>
+                    {selected.summary}
+                  </p>
+                )}
                 {/* TODO(content): project status (the canvas STATUS column). */}
                 <div className={`${styles.fade} ${styles.facts}`}>
                   <div>
@@ -317,17 +331,33 @@ export function FeaturedRoad({ items, children, dimmed = [] }: Props) {
                 </div>
                 {/* TODO(content): real screenshots of the project. */}
                 <div className={`${styles.fade} ${styles.actions}`}>
-                  <a
-                    href={`/projects/${selected?.slug}`}
-                    className={styles.cta}
-                    onClick={(event) => {
-                      if (event.metaKey || event.ctrlKey || event.shiftKey)
-                        return;
-                      if (selected) markArrival(selected.slug);
-                    }}
-                  >
-                    Open exploded view
-                  </a>
+                  {selected &&
+                    (selected.link === undefined || selected.board) && (
+                      <a
+                        href={`/projects/${selected.slug}`}
+                        className={styles.cta}
+                        onClick={(event) => {
+                          if (event.metaKey || event.ctrlKey || event.shiftKey)
+                            return;
+                          markArrival(selected.slug);
+                        }}
+                      >
+                        Open exploded view
+                      </a>
+                    )}
+                  {selected?.link && (
+                    <a
+                      href={selected.link.href}
+                      className={styles.cta}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {selected.link.label}
+                    </a>
+                  )}
+                  {selected?.status && (
+                    <span className={styles.esc}>{selected.status}</span>
+                  )}
                   <span className={styles.esc}>Esc to close</span>
                 </div>
               </div>

@@ -145,7 +145,7 @@
   width: 300px;
   margin-left: -150px;
   transition:
-    transform 0.35s ease,
+    transform 0.7s cubic-bezier(0.45, 0, 0.25, 1),
     opacity 0.4s ease;
   pointer-events: auto;
   cursor: pointer;
@@ -154,6 +154,9 @@
   .space,
   .panel {
     transition: none;
+  }
+  .card[data-on="true"] {
+    animation: none;
   }
 }
 /* Filtered out: 0.9 keeps the small text at 4.5:1 or more; the textless chart can fade further. */
@@ -171,6 +174,29 @@
 }
 .card[data-on="true"] {
   border-color: var(--accent);
+  animation: walk 0.7s ease-in-out;
+}
+/* Three small steps on the way to the main frame. */
+@keyframes walk {
+  0%,
+  33%,
+  66%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  16% {
+    translate: 0 -10px;
+    rotate: -2.5deg;
+  }
+  50% {
+    translate: 0 -10px;
+    rotate: 2.5deg;
+  }
+  83% {
+    translate: 0 -6px;
+    rotate: -1.5deg;
+  }
 }
 .bar {
   display: flex;

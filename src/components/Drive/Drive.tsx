@@ -77,7 +77,8 @@ function halt(game: Game) {
   game.touch = {};
 }
 
-export function Drive() {
+export function Drive({ embedded = false }: { embedded?: boolean }) {
+  const Heading = embedded ? "h2" : "h1";
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const againRef = useRef<HTMLButtonElement>(null);
   const game = useRef<Game>({
@@ -291,15 +292,17 @@ export function Drive() {
         <div>
           <p className={styles.kicker}>
             <span aria-hidden="true" className={styles.dot} />
-            Chapter 01 / Drive mode
+            {embedded ? "Drive mode" : "Chapter 01 / Drive mode"}
           </p>
-          <h1 className={styles.title}>
+          <Heading className={styles.title}>
             Take a lap. Don&apos;t touch the wall.
-          </h1>
+          </Heading>
         </div>
-        <Link href="/" className={styles.exit}>
-          Exit drive mode
-        </Link>
+        {!embedded && (
+          <Link href="/" className={styles.exit}>
+            Exit drive mode
+          </Link>
+        )}
       </header>
 
       <div className={styles.layout}>

@@ -1,0 +1,4 @@
+/* Holds the height while the game loads, so the page does not jump. */
+.holder {
+  min-height: 100vh;
+}
