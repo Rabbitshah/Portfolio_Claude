@@ -1,0 +1,197 @@
+/* Skills, ported from docs/design/canvas/Skills.dc.html (1440px, night). The canvas nav block is
+   skipped: the site has its own. Every colour is a variable from globals.css, which already carries
+   the night and day values. Desktop (1100px and up) is the base; below 1100px the layout is
+   derived: 48px side padding (20px under 768px), each row stacks under 768px. */
+
+.root {
+  box-sizing: border-box;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 96px 80px 80px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+/* Round the section height up to a whole pixel so the sections below stay on whole pixels
+   (same idea as Experience). Browsers without calc-size() keep the plain height. */
+@supports (height: calc-size(auto, size)) {
+  .root {
+    height: calc-size(auto, round(up, size, 1px));
+  }
+}
+
+.eyebrow {
+  margin: 0 0 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 500 12px var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cyan);
+}
+.title {
+  margin: 0;
+  font: 800 56px/1.04 var(--font-heading);
+  letter-spacing: -0.02em;
+}
+.accent {
+  color: var(--accent-text);
+}
+
+.card {
+  box-sizing: border-box;
+  margin-top: 56px;
+  max-width: 1280px;
+  padding: 8px 32px 12px;
+  border: 1px solid var(--line-scene);
+  border-radius: 14px;
+  /* The softboard: a dotted felt for the pins. */
+  background:
+    radial-gradient(var(--line-panel) 1px, transparent 1.4px) 0 0 / 18px 18px,
+    var(--surface);
+}
+.file {
+  margin: 0;
+  padding: 14px 0;
+  font: 500 12px var(--font-mono);
+  color: var(--muted);
+}
+.rows {
+  margin: 0;
+}
+.row {
+  display: flex;
+  gap: 40px;
+  padding: 22px 0;
+  border-top: 1px solid var(--line-soft);
+}
+.label {
+  box-sizing: border-box;
+  width: 200px;
+  flex: none;
+  margin: 0;
+  padding-top: 8px;
+  font: 500 13px var(--font-mono);
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.chips {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.chipList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 10px;
+}
+.chip {
+  position: relative;
+  rotate: -1.2deg;
+  box-shadow: 0 4px 8px -4px var(--line-btn);
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 100%;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line-panel);
+  border-radius: 8px;
+  background: var(--panel);
+  font: 500 13px var(--font-mono);
+  color: var(--ink);
+}
+.chip:nth-child(even) {
+  rotate: 1.4deg;
+}
+/* The pin head. */
+.chip::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 2px 2px var(--line-btn);
+}
+.chip:nth-child(3n)::before {
+  background: var(--cyan);
+}
+.chip:hover {
+  border-color: var(--accent-text);
+  color: var(--accent-text);
+  rotate: 0deg;
+}
+
+/* One chip every 60ms once the board is on screen. */
+.card[data-pin="wait"] .chip {
+  opacity: 0;
+}
+.card[data-pin="go"] .chip {
+  animation: pinIn 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  animation-delay: calc(var(--i) * 60ms);
+}
+@keyframes pinIn {
+  from {
+    opacity: 0;
+    transform: translateY(-18px) scale(1.25);
+  }
+}
+
+/* ---------- below 1100px ---------- */
+@media (max-width: 1099px) {
+  .root {
+    padding: 64px 48px 64px;
+  }
+  .row {
+    gap: 28px;
+  }
+  .label {
+    width: 170px;
+  }
+}
+
+/* ---------- below 768px: the label sits above the chips ---------- */
+@media (max-width: 767px) {
+  .root {
+    padding: 48px 20px 48px;
+  }
+  .eyebrow {
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+  }
+  .title {
+    font: 800 38px/1.05 var(--font-heading);
+  }
+  .card {
+    margin-top: 32px;
+    padding: 8px 20px 12px;
+  }
+  .row {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .label {
+    width: auto;
+    padding-top: 0;
+    font-size: 12px;
+  }
+  .chip {
+    height: 44px;
+  }
+}

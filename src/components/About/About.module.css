@@ -1,0 +1,207 @@
+/* About, ported from docs/design/canvas About.dc.html (1440px, night). The canvas nav block is
+   skipped: the site has its own. Every colour is a variable from globals.css, which already
+   carries the night and day values. Desktop (1100px and up) is the base; below 1100px the layout
+   is derived: one column, the card under the text, 48px side padding (20px under 768px). */
+
+.root {
+  box-sizing: border-box;
+  display: flex;
+  gap: 80px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 96px 80px 80px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+/* ---------- text column ---------- */
+.text {
+  flex: 1;
+  min-width: 0;
+}
+.eyebrow {
+  margin: 0 0 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 500 12px var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cyan);
+}
+.title {
+  margin: 0;
+  font: 800 56px/1.04 var(--font-heading);
+  letter-spacing: -0.02em;
+}
+.accent {
+  color: var(--accent-text);
+}
+.para {
+  margin: 32px 0 0;
+  max-width: 600px;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.paraNext {
+  margin-top: 18px;
+}
+.ctas {
+  margin-top: 40px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.primary,
+.secondary {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 28px;
+  border-radius: 999px;
+  font-size: 16px;
+  text-decoration: none;
+}
+.primary {
+  gap: 10px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.secondary {
+  border: 1px solid var(--line-btn);
+  color: inherit;
+  font-weight: 500;
+}
+
+/* ---------- card ---------- */
+.card {
+  box-sizing: border-box;
+  width: 520px;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--line-scene);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.slot {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  display: grid;
+  place-items: center;
+  background: var(--panel);
+  color: var(--muted);
+  font: 500 12px var(--font-mono);
+}
+.list {
+  margin: 0;
+  padding: 8px 24px 16px;
+  font: 400 14px/1.5 var(--font-mono);
+}
+.row {
+  display: flex;
+  gap: 20px;
+  padding: 13px 0;
+  border-top: 1px solid var(--line-soft);
+}
+.term {
+  width: 120px;
+  flex: none;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+}
+.def {
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 1100px to 1279px: a narrower card ---------- */
+@media (max-width: 1279px) {
+  .card {
+    width: 420px;
+  }
+}
+
+/* ---------- below 1100px: one column, card under the text ---------- */
+@media (max-width: 1099px) {
+  .root {
+    flex-direction: column;
+    gap: 56px;
+    padding: 64px 48px;
+  }
+  .card {
+    width: 100%;
+    max-width: 720px;
+  }
+}
+
+/* ---------- below 768px ---------- */
+@media (max-width: 767px) {
+  .root {
+    gap: 40px;
+    padding: 48px 20px;
+  }
+  .eyebrow {
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+  }
+  .title {
+    font: 800 38px/1.05 var(--font-heading);
+  }
+  .para {
+    margin-top: 22px;
+    font-size: 16px;
+  }
+  .paraNext {
+    margin-top: 14px;
+  }
+  .ctas {
+    margin-top: 28px;
+  }
+  .list {
+    padding: 4px 16px 12px;
+  }
+  .row {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .term {
+    width: auto;
+  }
+}
+
+/* ---------- the home page's ID card ---------- */
+/* While the card hangs beside this section it gets a column of its own: 415px of the 1440px board,
+   the part the card hangs in, plus a gap. Only where the card is pinned (see IdTag.module.css). */
+@media (min-width: 1100px) and (hover: hover) {
+  :global(html[data-js]) .root {
+    padding-right: calc(min(100%, 1440px) * 415 / 1440 + 24px);
+  }
+
+  /* The two columns share what is left evenly. */
+  :global(html[data-js]) .card {
+    width: calc(50% - 40px);
+  }
+}
+
+/* Too little room for two columns beside the card. */
+@media (min-width: 1100px) and (max-width: 1279px) and (hover: hover) {
+  :global(html[data-js]) .root {
+    flex-direction: column;
+    gap: 56px;
+  }
+
+  :global(html[data-js]) .card {
+    width: 100%;
+  }
+}

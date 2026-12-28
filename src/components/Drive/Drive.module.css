@@ -1,0 +1,584 @@
+/* Drive mode, from docs/design/canvas/Game-Ticket.dc.html.
+   The page follows the theme; the stage (--dv-* tokens) is the same in both. */
+.page {
+  padding: 28px clamp(20px, 5.5vw, 80px) 48px;
+}
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  font: 500 12px var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.title {
+  margin: 0;
+  font: 800 40px/1 var(--font-heading);
+  letter-spacing: -0.02em;
+}
+.exit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 20px;
+  border: 1px solid var(--line-btn);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 14px var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+.kbd {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid var(--line-btn);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  font: 600 12px var(--font-mono);
+}
+
+.layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+  padding-top: 24px;
+}
+.play {
+  flex: 0 1 962px;
+  min-width: 0;
+}
+.aside {
+  display: grid;
+  flex: 1 1 220px;
+  min-width: 0;
+  gap: 14px;
+}
+.panel {
+  padding: 18px;
+  border: 1px solid var(--line-scene);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.panelTitle {
+  margin-bottom: 12px;
+  font: 500 12px var(--font-mono);
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+.controls {
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+}
+.controls > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.note {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* ---------- stage ---------- */
+.stage {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--dv-line-card);
+  border-radius: 18px;
+  background: var(--dv-screen);
+  color: var(--dv-ink);
+}
+.stage:has(.canvas:focus-visible) {
+  outline: 2px solid var(--dv-accent-text);
+  outline-offset: 3px;
+}
+.stage :focus-visible {
+  outline: 2px solid var(--dv-accent-text);
+  outline-offset: 2px;
+}
+.stage .ticket :focus-visible {
+  outline-color: var(--dv-paper-ink);
+}
+/* The canvas and the overlays share one cell, so a tall overlay grows the
+   stage on small screens instead of being cut off. */
+.screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.screen > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.canvas {
+  display: block;
+  align-self: start;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 960 / 600;
+}
+.stage .canvas:focus-visible {
+  outline-offset: -3px;
+}
+.countdown {
+  display: grid;
+  place-items: center;
+  font: 800 120px/1 var(--font-heading);
+  color: var(--dv-accent);
+  pointer-events: none;
+}
+.hud {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font: 500 12px var(--font-mono);
+  pointer-events: none;
+}
+.chip {
+  padding: 8px 12px;
+  border: 1px solid var(--dv-line);
+  border-radius: 10px;
+  background: var(--dv-chip);
+}
+.chipLabel {
+  color: var(--dv-mute);
+}
+.chipScore {
+  font-weight: 700;
+  color: var(--dv-accent-text);
+}
+.chipSpeed {
+  color: var(--dv-cyan);
+}
+
+/* ---------- menu ---------- */
+.menu {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--dv-scrim-menu);
+}
+.card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 560px;
+  padding: 28px;
+  border: 1px solid var(--dv-line-panel);
+  border-radius: 18px;
+  background: var(--dv-card);
+}
+.cardTitle {
+  margin: 0 0 6px;
+  font: 800 28px var(--font-heading);
+}
+.cardLead {
+  margin: 0 0 18px;
+  font-size: 14px;
+  color: var(--dv-mute);
+}
+.tracks {
+  display: grid;
+  gap: 10px;
+}
+.track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  min-height: 56px;
+  padding: 0 16px;
+  border: 1px solid var(--dv-line-panel);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--dv-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.track[aria-pressed="true"] {
+  border-color: var(--dv-accent);
+  background: var(--dv-accent-soft);
+}
+.trackName {
+  font: 700 17px var(--font-heading);
+}
+.trackMeta {
+  font: 500 12px var(--font-mono);
+  color: var(--dv-mute);
+}
+.cardFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+}
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--dv-mute);
+}
+/* The card is dark in both themes, so the page's line colour would vanish in light. */
+.hint .kbd {
+  border-color: var(--dv-dash);
+}
+.start {
+  height: 52px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--dv-accent);
+  color: var(--dv-night);
+  font: 600 16px var(--font-sans);
+  cursor: pointer;
+}
+
+/* ---------- ticket ---------- */
+.over {
+  z-index: 1;
+  display: grid;
+}
+.over:empty {
+  pointer-events: none;
+}
+.scrim {
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: var(--dv-scrim-over);
+}
+.shadow {
+  width: 100%;
+  max-width: 860px;
+  filter: drop-shadow(0 30px 40px var(--dv-shadow));
+}
+.ticket {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--dv-paper);
+  color: var(--dv-paper-ink);
+}
+.body {
+  padding: 22px 24px;
+}
+.ticketHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ticketKicker {
+  font: 700 12px var(--font-mono);
+  letter-spacing: 0.18em;
+  color: var(--dv-paper-red);
+}
+.ticketNote {
+  font: 500 12px var(--font-mono);
+  color: var(--dv-paper-mute);
+}
+.ticketTitle {
+  margin: 8px 0 0;
+  font: 800 34px/1 var(--font-heading);
+  letter-spacing: -0.02em;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+  padding: 12px 0;
+  border-top: 1px dashed var(--dv-paper-line);
+  border-bottom: 1px dashed var(--dv-paper-line);
+}
+.statLabel {
+  font: 500 11.5px var(--font-mono);
+  color: var(--dv-paper-mute);
+}
+.statValue {
+  margin-top: 2px;
+  font: 800 26px var(--font-heading);
+}
+.red {
+  color: var(--dv-paper-red);
+}
+.teal {
+  color: var(--dv-paper-teal);
+}
+.save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 14px;
+}
+.field {
+  flex: 1 1 180px;
+}
+.label {
+  display: block;
+  margin-bottom: 6px;
+  font: 500 12px var(--font-mono);
+  color: var(--dv-paper-mute);
+}
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--dv-paper-line);
+  border-radius: 10px;
+  background: var(--dv-white);
+  color: var(--dv-paper-ink);
+  font: 600 16px var(--font-mono);
+  letter-spacing: 0.06em;
+}
+.post {
+  height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--dv-accent);
+  color: var(--dv-paper-ink);
+  font: 700 15px var(--font-sans);
+  cursor: pointer;
+}
+.board {
+  overflow: hidden;
+  margin: 14px 0 0;
+  padding: 0;
+  border: 1px solid var(--dv-paper-line-soft);
+  border-radius: 12px;
+  list-style: none;
+  font: 500 14px var(--font-mono);
+}
+.row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 90px 50px;
+  padding: 8px 14px;
+}
+/* Room for a 12 character name at 320px. */
+@media (max-width: 420px) {
+  .board {
+    font-size: 12px;
+  }
+  .row {
+    grid-template-columns: 26px minmax(0, 1fr) 46px 30px;
+    gap: 6px;
+    padding: 8px 6px;
+  }
+}
+.row[data-saved] {
+  background: var(--dv-paper-hot);
+}
+.muted {
+  color: var(--dv-paper-mute);
+}
+.rowScore {
+  text-align: right;
+  color: var(--dv-paper-red);
+}
+.rowLaps {
+  text-align: right;
+  color: var(--dv-paper-mute);
+}
+.empty {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: var(--dv-paper-mute);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+.change,
+.again {
+  height: 46px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.change {
+  padding: 0 20px;
+  border: 1px solid var(--dv-paper-line);
+  background: transparent;
+  color: var(--dv-paper-ink);
+  font: 500 15px var(--font-sans);
+}
+.again {
+  padding: 0 24px;
+  border: 0;
+  background: var(--dv-paper-ink);
+  color: var(--dv-paper);
+  font: 600 15px var(--font-sans);
+}
+.stub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 18px;
+  border-left: 2px dashed var(--dv-paper-dash);
+  background: var(--dv-accent);
+}
+.notchTop,
+.notchBottom {
+  position: absolute;
+  left: -13px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--dv-screen);
+}
+.notchTop {
+  top: -13px;
+}
+.notchBottom {
+  bottom: -13px;
+}
+.stubKicker {
+  font: 700 12px var(--font-mono);
+  letter-spacing: 0.16em;
+}
+.stubRank {
+  margin-top: 6px;
+  font: 800 76px/1 var(--font-heading);
+}
+.stubSmall {
+  margin-top: 6px;
+  font: 600 12px var(--font-mono);
+}
+.barcode {
+  height: 80px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--dv-paper-ink) 0 3px,
+    transparent 3px 6px,
+    var(--dv-paper-ink) 6px 7px,
+    transparent 7px 11px
+  );
+}
+
+/* ---------- touch ---------- */
+.pad {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.hold {
+  min-width: 44px;
+  min-height: 56px;
+  border: 1px solid var(--line-btn);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
+  font: 600 14px var(--font-sans);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scrim {
+    animation: fade 0.4s ease both;
+  }
+  .ticket {
+    animation: open 0.62s cubic-bezier(0.7, 0, 0.2, 1) both;
+  }
+  .body,
+  .stub {
+    animation: fade 0.3s ease 0.34s both;
+  }
+}
+@keyframes open {
+  from {
+    clip-path: inset(var(--ct) var(--cr) var(--cb) var(--cl) round 14px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 18px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 1099px) {
+  .layout {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .play,
+  .aside {
+    flex: none;
+  }
+}
+@media (max-width: 699px) {
+  .title {
+    font-size: 32px;
+  }
+  /* The HUD moves under the track, so it does not cover it. */
+  .hud {
+    position: static;
+    gap: 6px;
+    padding: 8px;
+  }
+  .countdown {
+    font-size: 72px;
+  }
+  .card {
+    padding: 18px;
+  }
+  .body {
+    padding: 18px 14px;
+  }
+  .ticket {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stub {
+    display: none;
+  }
+}

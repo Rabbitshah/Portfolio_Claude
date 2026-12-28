@@ -1,0 +1,131 @@
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 6px 0 4px;
+  border-bottom-color: transparent;
+  color: var(--nav-idle);
+  font: 500 14px var(--font-mono);
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.link:hover {
+  color: var(--ink);
+}
+
+.link[aria-current="page"] {
+  color: var(--accent-text);
+  border-bottom-color: var(--accent-text);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.icon:hover {
+  color: var(--ink);
+}
+
+.sun {
+  display: var(--icon-sun);
+}
+
+.moon {
+  display: var(--icon-moon);
+}
+
+.divider {
+  width: 1px;
+  height: 28px;
+  margin: 0 14px;
+  background: var(--nav-sep);
+}
+
+.cv {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 0 22px;
+  border: 1px solid var(--cv-border);
+  border-radius: 8px;
+  background: var(--cv-bg);
+  color: var(--accent-text);
+  font: 700 14px var(--font-mono);
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cv:hover:not(:disabled) {
+  filter: brightness(1.15);
+}
+
+.cv:disabled {
+  cursor: not-allowed;
+}
+
+.link:focus-visible,
+.icon:focus-visible,
+.cv:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
+}
+
+.links {
+  display: flex;
+  align-items: center;
+}
+
+@media (min-width: 1440px) {
+  .links {
+    gap: 48px;
+  }
+
+  .link {
+    letter-spacing: 0.2em;
+  }
+}
+
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .links {
+    gap: 32px;
+  }
+
+  .link {
+    letter-spacing: 0.16em;
+  }
+}
+
+@media (min-width: 1100px) and (max-width: 1279px) {
+  .links {
+    gap: 16px;
+  }
+
+  .link {
+    letter-spacing: 0.12em;
+  }
+}
+
+@media (max-width: 1099px) {
+  .nav {
+    display: none;
+  }
+}

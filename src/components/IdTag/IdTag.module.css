@@ -1,0 +1,608 @@
+/* Ported from docs/design/canvas/Hero-ID-Tag.dc.html. */
+.root {
+  padding: 40px clamp(20px, 5.5vw, 80px) 56px;
+  box-sizing: border-box;
+  max-width: 1440px;
+  margin: 0 auto;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--font-heading);
+  line-height: normal;
+}
+
+/* The 1440px board is drawn at full size and scaled to the width it gets. */
+.stage {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+  margin: 0 calc(-1 * clamp(20px, 5.5vw, 80px));
+}
+
+.board {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1440px;
+  height: 900px;
+  transform-origin: 0 0;
+  transform: scale(tan(atan2(100cqw, 1440px)));
+}
+
+.title {
+  position: absolute;
+  left: 80px;
+  top: 200px;
+  width: 920px;
+  height: 400px;
+  margin: 0;
+  font-family: var(--font-heading);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.titleA {
+  font-weight: 700;
+  font-size: 128px;
+  line-height: 0.9;
+}
+
+.titleB {
+  font-weight: 600;
+  font-size: 60px;
+  line-height: 1.1;
+}
+
+.line {
+  display: block;
+  white-space: nowrap;
+}
+
+.letter {
+  display: inline-block;
+  white-space: pre;
+  animation: letterIn 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.last {
+  color: var(--accent);
+}
+
+.shake {
+  animation: shake 0.42s linear;
+}
+
+.flash {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1440px;
+  height: 900px;
+  background: var(--it-flash);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 8;
+  animation: flash 0.3s ease-out;
+}
+
+.ring,
+.ringInner {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 7;
+}
+
+.ring {
+  width: 140px;
+  height: 140px;
+  border: 5px solid var(--accent);
+  animation: ring 0.6s ease-out forwards;
+}
+
+.ringInner {
+  width: 90px;
+  height: 90px;
+  border: 3px solid var(--ink);
+  animation: ring 0.5s ease-out 0.08s forwards;
+}
+
+.ropeLayer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.rope {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 190px;
+  height: 270px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  z-index: 5;
+  transform-origin: 50% 0;
+  touch-action: none;
+  cursor: grab;
+  will-change: transform;
+  perspective: 900px;
+  transform: translate(1025px, 170px);
+}
+
+.card:active {
+  cursor: grabbing;
+}
+
+.card:focus-visible {
+  outline: 4px solid var(--accent-text);
+  outline-offset: 6px;
+}
+
+.clip {
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  width: 30px;
+  height: 22px;
+  margin-left: -15px;
+  border-radius: 6px;
+  background: var(--it-clip);
+  border: 2px solid var(--it-clip-edge);
+  box-sizing: border-box;
+  z-index: 2;
+}
+
+.flip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 12px;
+  bottom: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: var(--it-card);
+  color: var(--it-card-ink);
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border: 1px solid var(--it-card-line);
+  box-sizing: border-box;
+  box-shadow: 0 18px 30px var(--it-card-shadow);
+}
+
+.side {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.back {
+  transform: rotateY(180deg);
+}
+
+/* WebKit can show the far side mirrored despite backface-visibility, so the unused side is
+   hidden outright, 0.17s in: when the flip passes edge-on. */
+.side {
+  transition: visibility 0s 0.17s;
+}
+
+.flip[data-side="front"] .back,
+.flip[data-side="back"] .side:not(.back) {
+  visibility: hidden;
+}
+
+.band {
+  flex: none;
+  height: 36px;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 12px 6px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 700 11.5px var(--font-mono);
+  letter-spacing: 0.04em;
+}
+
+.photo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  /* The canvas height, giving way if the name below needs the room. */
+  flex: 0 1 128px;
+  min-height: 0;
+  width: 158px;
+  margin: 12px 16px 0;
+  border-radius: 10px;
+  background: var(--it-photo);
+}
+
+.shot {
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
+  transition: opacity 0.5s;
+}
+
+.frontDay {
+  background-image: url("/assets/id/front-day.jpg");
+}
+.frontNight {
+  background-image: url("/assets/id/front-night.jpg");
+}
+.backDay {
+  background-image: url("/assets/id/back-day.jpg");
+}
+.backNight {
+  background-image: url("/assets/id/back-night.jpg");
+}
+
+/* Night is also the unset theme. */
+.frontDay,
+.backDay {
+  opacity: 0;
+}
+:global(html[data-theme="light"]) .frontDay,
+:global(html[data-theme="light"]) .backDay {
+  opacity: 1;
+}
+:global(html[data-theme="light"]) .frontNight,
+:global(html[data-theme="light"]) .backNight {
+  opacity: 0;
+}
+
+.who {
+  display: block;
+  padding: 8px 16px 0;
+}
+
+.name {
+  display: block;
+  /* The canvas uses 21px in a narrower font. This size keeps the name on one line, so the photo
+     keeps its full height. */
+  font: 700 17px/1.05 var(--font-heading);
+}
+
+.role {
+  display: block;
+  margin-top: 4px;
+  font: 500 11.5px var(--font-mono);
+  letter-spacing: 0.08em;
+  color: var(--it-card-mute);
+}
+
+.barcode {
+  flex: none;
+  height: 20px;
+  margin: 6px 16px 10px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--it-card-ink) 0 3px,
+    transparent 3px 6px,
+    var(--it-card-ink) 6px 7px,
+    transparent 7px 11px
+  );
+}
+
+.backName {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 26px 14px 12px;
+  background: linear-gradient(
+    180deg,
+    var(--it-card-fade),
+    var(--it-card-shade)
+  );
+  font: 700 13px var(--font-mono);
+  letter-spacing: 0.12em;
+}
+
+.glass {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1440px;
+  height: 900px;
+  pointer-events: none;
+  z-index: 9;
+  overflow: hidden;
+}
+
+.plain {
+  max-width: 760px;
+  margin: 0 0 16px;
+  font-size: 24px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.hint {
+  margin: 0 0 18px;
+  font: 500 13px/1.5 var(--font-mono);
+  color: var(--muted);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.control {
+  flex: none;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font: 600 14px var(--font-heading);
+  cursor: pointer;
+}
+
+.stepLabel {
+  flex: none;
+  font: 500 12px var(--font-mono);
+  color: var(--muted);
+  min-width: 210px;
+}
+
+@keyframes letterIn {
+  from {
+    opacity: 0;
+    transform: translateY(40px) rotate(6deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  15% {
+    transform: translate(-12px, 5px);
+  }
+  35% {
+    transform: translate(10px, -6px);
+  }
+  55% {
+    transform: translate(-7px, 4px);
+  }
+  75% {
+    transform: translate(4px, -3px);
+  }
+}
+
+@keyframes ring {
+  from {
+    transform: scale(0.2);
+    opacity: 0.95;
+  }
+  to {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+@keyframes flash {
+  from {
+    opacity: 0.75;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Matches the 460ms the impact lasts. */
+.halfTop {
+  clip-path: polygon(0 0, 100% 0, 100% 46%, 66% 54%, 45% 43%, 24% 56%, 0 47%);
+  animation: breakTop 0.46s ease-out;
+}
+
+.halfBottom {
+  clip-path: polygon(
+    0 47%,
+    24% 56%,
+    45% 43%,
+    66% 54%,
+    100% 46%,
+    100% 100%,
+    0 100%
+  );
+  animation: breakBottom 0.46s ease-out;
+}
+
+@keyframes breakTop {
+  30%,
+  65% {
+    transform: translate(-14px, -22px) rotate(-9deg);
+  }
+}
+
+@keyframes breakBottom {
+  30%,
+  65% {
+    transform: translate(16px, 20px) rotate(8deg);
+  }
+}
+
+/* Home page hero. The rope and card hang from the screen, over the same 1440px board. */
+.hang {
+  position: fixed;
+  top: 116px;
+  left: 0;
+  right: 0;
+  max-width: 1440px;
+  height: 0;
+  margin: 0 auto;
+  container-type: inline-size;
+  z-index: 20;
+}
+
+.hangBoard {
+  position: relative;
+  width: 1440px;
+  height: 900px;
+  transform-origin: 0 0;
+  transform: scale(tan(atan2(100cqw, 1440px)));
+  /* Only the card takes the pointer; the page under the board stays usable. */
+  pointer-events: none;
+}
+.hi {
+  position: absolute;
+  left: 80px;
+  top: 640px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 60px;
+  padding: 0 40px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 700 20px var(--font-heading);
+  text-decoration: none;
+}
+
+.hi:focus-visible {
+  outline: 4px solid var(--accent-text);
+  outline-offset: 4px;
+}
+
+.hero .ropeLayer {
+  overflow: visible;
+}
+
+/* Only the script can lift the card away again, so without it the card scrolls with the hero. */
+@media (min-width: 1100px) and (hover: hover) {
+  :global(html:not([data-js])) .hang {
+    position: absolute;
+  }
+}
+
+/* The hint stops short of the column the card hangs in, so scrolling never runs it under. */
+.hero .hint {
+  max-width: 64%;
+}
+
+/* Small or touch screens: the drawing becomes a plain column with a still card. */
+@media (max-width: 1099px), (hover: none) {
+  .hero .stage {
+    aspect-ratio: auto;
+    overflow: visible;
+    margin: 0;
+  }
+
+  .hero .board {
+    position: static;
+    width: auto;
+    height: auto;
+    transform: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+  }
+
+  .hero .title,
+  .hero .hi {
+    position: static;
+    width: auto;
+    height: auto;
+  }
+
+  .hero .titleA {
+    font-size: clamp(40px, 13vw, 128px);
+  }
+
+  .hero .titleB {
+    font-size: clamp(24px, 7.4vw, 60px);
+  }
+
+  .hang {
+    position: static;
+    container-type: normal;
+    height: auto;
+  }
+
+  .hangBoard {
+    display: flex;
+    justify-content: center;
+    width: auto;
+    height: auto;
+    margin-top: 24px;
+    transform: none;
+  }
+
+  .hero .card {
+    position: relative;
+    align-self: center;
+    pointer-events: none !important;
+    /* The engine writes the hanging position inline. */
+    transform: none !important;
+  }
+
+  .hero .ropeLayer,
+  .hero .glass,
+  .hero .hint {
+    display: none;
+  }
+
+  .hero .hi {
+    min-height: 48px;
+    font-size: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip,
+  .side {
+    transition: none !important;
+  }
+
+  .letter,
+  .shake {
+    animation: none !important;
+  }
+}
+
+/* The board is drawn smaller than 1440px here, so the small card text starts larger. */
+@media (min-width: 1100px) and (max-width: 1439px) and (hover: hover) {
+  .hero .band {
+    padding: 0 8px 6px;
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+
+  .hero .role {
+    font-size: 13px;
+  }
+}

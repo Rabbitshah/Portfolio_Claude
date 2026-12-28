@@ -1,0 +1,11 @@
+.next
+node_modules
+pnpm-lock.yaml
+reference
+drizzle/meta
+playwright-report
+test-results
+CLAUDE.md
+PLAN.md
+AGENTS.md
+docs/design/canvas

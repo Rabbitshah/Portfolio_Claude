@@ -1,0 +1,27 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  min-height: 60vh;
+  padding: 48px 20px;
+  color: var(--ink);
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font: 800 40px/1.1 var(--font-heading);
+  letter-spacing: -0.02em;
+}
+
+.home {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent-text);
+  font: 700 14px var(--font-mono);
+  letter-spacing: 0.12em;
+  text-decoration: underline;
+}

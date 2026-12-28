@@ -1,0 +1,587 @@
+/* Gallery straight, ported from the stage section of docs/design/canvas/Work.dc.html (1440px,
+   night). Every colour is a variable from globals.css (night and day values live there).
+   Desktop is the base; under 900px the header stacks and the road is scaled down. */
+
+.stage {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 1440px;
+  height: 880px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+.stage:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: -6px;
+}
+
+.header {
+  position: absolute;
+  left: 80px;
+  right: 80px;
+  top: 40px;
+  z-index: 4;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+.eyebrow {
+  margin: 0 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 500 12px var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cyan);
+}
+.title {
+  margin: 0;
+  font: 800 56px/1 var(--font-heading);
+  letter-spacing: -0.02em;
+}
+
+.intro {
+  display: none;
+}
+
+.help {
+  max-width: 400px;
+  padding: 16px 18px;
+  border: 1px solid var(--line-card);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.keys {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  border: 1px solid var(--line-btn);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  font: 600 12px var(--font-mono);
+}
+.enter {
+  margin-left: 6px;
+  font: 500 12px var(--font-mono);
+  color: var(--muted);
+}
+.helpText {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ---------- the road ---------- */
+.scene {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 200px;
+  height: 640px;
+  perspective: 1400px;
+  perspective-origin: 50% 22%;
+}
+.space {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  /* The flat plane at z = 0 would otherwise swallow clicks on the panels behind it. */
+  pointer-events: none;
+  /* The camera of the fly-to. */
+  transition: transform 950ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+.road {
+  position: absolute;
+  left: 50%;
+  bottom: -40px;
+  box-sizing: border-box;
+  width: 560px;
+  height: 1700px;
+  margin-left: -280px;
+  transform-origin: 50% 100%;
+  transform: rotateX(78deg);
+  background: var(--surface);
+  border-left: 4px solid var(--cyan);
+  border-right: 4px solid var(--cyan);
+}
+.dashes {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  margin-left: -3px;
+  background: repeating-linear-gradient(
+    180deg,
+    var(--ink) 0 44px,
+    transparent 44px 100px
+  );
+  opacity: 0.55;
+}
+
+.panel {
+  position: absolute;
+  left: 50%;
+  top: 60px;
+  width: 300px;
+  margin-left: -150px;
+  transition:
+    transform 0.35s ease,
+    opacity 0.4s ease;
+  pointer-events: auto;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .space,
+  .panel {
+    transition: none;
+  }
+}
+/* Filtered out: 0.9 keeps the small text at 4.5:1 or more; the textless chart can fade further. */
+.panel[data-dimmed="true"] {
+  opacity: 0.9;
+}
+.panel[data-dimmed="true"] .chart {
+  opacity: 0.4;
+}
+.card {
+  overflow: hidden;
+  border: 1px solid var(--line-panel);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.card[data-on="true"] {
+  border-color: var(--accent);
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.dotRed,
+.dotCyan,
+.dotGreen,
+.dotGold {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.dotRed {
+  background: var(--dot-red);
+}
+.dotCyan {
+  background: var(--cyan);
+}
+.dotGreen {
+  background: var(--dot-green);
+}
+.dotGold {
+  background: var(--gold);
+}
+.file {
+  margin-left: 6px;
+  font: 500 11.5px var(--font-mono);
+  color: var(--muted);
+}
+.chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  box-sizing: border-box;
+  height: 78px;
+  padding: 14px;
+  background: var(--panel);
+}
+.barCold,
+.barHot {
+  width: 14%;
+  border-radius: 3px;
+}
+.barCold {
+  background: var(--car-cabin);
+}
+.barHot {
+  background: var(--accent);
+}
+.body {
+  padding: 14px 16px 16px;
+}
+.name {
+  font: 700 20px/1.15 var(--font-heading);
+}
+.sub {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.stack {
+  margin-top: 12px;
+  font: 500 11.5px var(--font-mono);
+  color: var(--cyan);
+}
+
+/* ---------- the live pill ---------- */
+.pill {
+  position: absolute;
+  left: 50%;
+  top: 812px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  column-gap: 12px;
+  padding: 0 8px 0 18px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--panel);
+  transform: translateX(-50%);
+  font: 500 13px var(--font-mono);
+  white-space: nowrap;
+}
+.pillLabel {
+  color: var(--muted);
+}
+.pillTitle {
+  color: var(--ink);
+}
+.openBtn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent-text);
+  font: inherit;
+  cursor: pointer;
+}
+.openBtn:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: -4px;
+}
+
+/* ---------- the pit pass (docs/design/canvas/Work-FlyTo.dc.html) ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: color-mix(in srgb, var(--pp-night) 55%, transparent);
+  animation: fade-in 0.4s ease both;
+}
+.dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 51;
+  width: min(760px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 30px 40px var(--pp-shadow));
+  font-family: var(--font-sans);
+}
+.ticket {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px;
+  min-height: 360px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--pp-paper);
+  color: var(--pp-ink);
+  animation: ticket-open 0.62s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+.ticketMain {
+  padding: 26px 28px 28px;
+}
+.ticketTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ticketKicker {
+  font: 700 12px var(--font-mono);
+  letter-spacing: 0.18em;
+  color: var(--pp-red);
+}
+.closeBtn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid color-mix(in srgb, var(--pp-ink) 25%, transparent);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--pp-ink);
+  font: 500 18px var(--font-sans);
+  cursor: pointer;
+}
+.ticket .closeBtn:focus-visible,
+.cta:focus-visible {
+  outline: 2px solid var(--pp-red);
+  outline-offset: 3px;
+}
+.ticketTitle {
+  margin: 10px 0 0;
+  font: 800 40px/1.02 var(--font-heading);
+  letter-spacing: -0.02em;
+  transform-origin: 0 0;
+  animation: title-in 0.62s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+.ticketSub {
+  margin: 10px 0 0;
+  font-size: 16px;
+  color: var(--pp-mute);
+}
+.ticketStack {
+  margin: 8px 0 0;
+  font: 500 12px var(--font-mono);
+  color: var(--pp-mute);
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px dashed color-mix(in srgb, var(--pp-ink) 30%, transparent);
+}
+.factLabel {
+  font: 500 11.5px var(--font-mono);
+  color: var(--pp-mute);
+}
+.factValue {
+  margin-top: 4px;
+  font: 600 14px var(--font-mono);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+.cta {
+  display: inline-flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--pp-accent);
+  color: var(--pp-ink);
+  font-weight: 700;
+}
+.esc {
+  font: 500 12px var(--font-mono);
+  color: var(--pp-mute);
+}
+.stub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 26px 20px;
+  border-left: 2px dashed color-mix(in srgb, var(--pp-ink) 35%, transparent);
+  background: var(--pp-accent);
+}
+.notchTop,
+.notchBottom {
+  position: absolute;
+  left: -13px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--pp-night);
+}
+.notchTop {
+  top: -13px;
+}
+.notchBottom {
+  bottom: -13px;
+}
+.admit {
+  font: 700 12px var(--font-mono);
+  letter-spacing: 0.16em;
+}
+.slot {
+  margin-top: 8px;
+  font: 800 44px/1 var(--font-heading);
+}
+.barcode {
+  height: 70px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--pp-ink) 0 3px,
+    transparent 3px 6px,
+    var(--pp-ink) 6px 7px,
+    transparent 7px 11px
+  );
+}
+.stubFoot {
+  font: 600 12px var(--font-mono);
+}
+
+.fade {
+  animation: fade-in 0.3s ease 0.34s both;
+}
+.overlay[data-closing="true"] {
+  animation: fade-out 0.5s ease both;
+}
+.dialog[data-closing="true"] .ticket {
+  animation: ticket-close 0.5s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+.dialog[data-closing="true"] .ticketTitle {
+  animation: title-out 0.5s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+.dialog[data-closing="true"] .fade {
+  animation: fade-out 0.2s ease both;
+}
+@keyframes ticket-open {
+  from {
+    clip-path: inset(71px 142px -55px 142px round 14px);
+  }
+  to {
+    clip-path: inset(0px 0px 0px 0px round 18px);
+  }
+}
+@keyframes ticket-close {
+  from {
+    clip-path: inset(0px 0px 0px 0px round 18px);
+  }
+  to {
+    clip-path: inset(71px 142px -55px 142px round 14px);
+  }
+}
+@keyframes title-in {
+  from {
+    transform: translate(139px, 195px) scale(0.8);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes title-out {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translate(139px, 195px) scale(0.8);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .ticket,
+  .ticketTitle,
+  .fade {
+    animation: none;
+  }
+}
+
+/* ---------- mid widths: the selected panel reaches 660px from the centre ---------- */
+@media (min-width: 900px) and (max-width: 1359px) {
+  .scene {
+    scale: 0.8;
+    transform-origin: 50% 0;
+  }
+}
+@media (min-width: 900px) and (max-width: 1099px) {
+  .scene {
+    scale: 0.66;
+  }
+}
+
+/* ---------- narrow screens (derived, not in the canvas) ---------- */
+@media (max-width: 899px) {
+  .stage {
+    height: 760px;
+  }
+  .header {
+    left: 20px;
+    right: 20px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .title {
+    font-size: 40px;
+  }
+  .scene {
+    top: 400px;
+    scale: 0.5;
+    transform-origin: 50% 0;
+  }
+  .pill {
+    top: 690px;
+    max-width: calc(100% - 24px);
+    white-space: normal;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+/* ---------- mobile gallery (docs/design/canvas/Mobile-Work.dc.html) ---------- */
+/* The road is replaced by FeaturedList; only the header stays. */
+@media (max-width: 768px) {
+  .stage {
+    height: auto;
+  }
+  .header {
+    position: static;
+    padding: 24px 20px 12px;
+  }
+  .eyebrow {
+    margin-bottom: 10px;
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+  }
+  .title {
+    font-size: 34px;
+  }
+  .intro {
+    display: block;
+    margin: 10px 0 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .help,
+  .scene,
+  .pill {
+    display: none;
+  }
+}

@@ -1,0 +1,127 @@
+/* Certifications, ported from docs/design/canvas/Certifications.dc.html (1440px, night). The canvas
+   nav block is skipped: the site has its own. Every colour is a variable from globals.css, which
+   already carries the night and day values. Desktop (1100px and up) is the base; below 1100px the
+   layout is derived: 48px side padding (20px under 768px), two columns from 640px, one below. */
+
+.root {
+  box-sizing: border-box;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 96px 80px 80px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+/* Round the section height up to a whole pixel so the sections below stay on whole pixels
+   (same idea as Experience). Browsers without calc-size() keep the plain height. */
+@supports (height: calc-size(auto, size)) {
+  .root {
+    height: calc-size(auto, round(up, size, 1px));
+  }
+}
+
+.eyebrow {
+  margin: 0 0 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 500 12px var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cyan);
+}
+.title {
+  margin: 0;
+  font: 800 56px/1.04 var(--font-heading);
+  letter-spacing: -0.02em;
+}
+.accent {
+  color: var(--accent-text);
+}
+
+.list {
+  margin: 56px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.card {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 230px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line-scene);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.num {
+  font: 500 12px var(--font-mono);
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+.name {
+  margin: 18px 0 0;
+  font: 700 22px/1.25 var(--font-heading);
+  overflow-wrap: anywhere;
+}
+.meta {
+  margin: 12px 0 0;
+  font: 500 13px var(--font-mono);
+  letter-spacing: 0.08em;
+  color: var(--accent-text);
+  overflow-wrap: anywhere;
+}
+.desc {
+  margin: 14px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+/* ---------- below 1100px ---------- */
+@media (max-width: 1099px) {
+  .root {
+    padding: 64px 48px 64px;
+  }
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- below 768px ---------- */
+@media (max-width: 767px) {
+  .root {
+    padding: 48px 20px 48px;
+  }
+  .eyebrow {
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+  }
+  .title {
+    font: 800 38px/1.05 var(--font-heading);
+  }
+  .list {
+    margin-top: 32px;
+    gap: 16px;
+  }
+  .card {
+    padding: 22px;
+  }
+}
+
+/* ---------- below 640px: one column ---------- */
+@media (max-width: 639px) {
+  .list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
