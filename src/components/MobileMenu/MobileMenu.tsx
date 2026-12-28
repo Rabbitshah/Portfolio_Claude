@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import { Dialog } from "radix-ui";
 import { toggleTheme } from "@/lib/theme";
 import { GitHubIcon, LinkedInIcon } from "@/components/SiteNav/icons";
@@ -8,6 +9,7 @@ import {
   CV_URL,
   GITHUB_URL,
   LINKEDIN_URL,
+  PAGES_LIVE,
   VISIBLE_NAV_ITEMS,
 } from "@/components/SiteNav/navItems";
 import styles from "./MobileMenu.module.css";
@@ -71,16 +73,36 @@ export function MobileMenu() {
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <header className={styles.bar}>
         <HomeLink />
-        <Dialog.Trigger asChild>
+        <div className={styles.actions}>
+          {PAGES_LIVE.drive && (
+            <Link
+              href="/#drive"
+              className={styles.drive}
+              style={{ height: "44px" }}
+            >
+              Drive mode
+            </Link>
+          )}
           <button
             type="button"
-            aria-label="Open menu"
+            aria-label="Toggle day and night theme"
             className={styles.round}
             style={CIRCLE}
+            onClick={toggleTheme}
           >
-            <HamburgerIcon />
+            <span aria-hidden="true">◐</span>
           </button>
-        </Dialog.Trigger>
+          <Dialog.Trigger asChild>
+            <button
+              type="button"
+              aria-label="Open menu"
+              className={styles.round}
+              style={CIRCLE}
+            >
+              <HamburgerIcon />
+            </button>
+          </Dialog.Trigger>
+        </div>
       </header>
       <Dialog.Portal>
         <Dialog.Content

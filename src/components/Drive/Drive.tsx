@@ -22,6 +22,7 @@ type Game = {
   touch: Keys;
   // Steering from the phone's sensors; 0 while tilt is off.
   tilt: number;
+  turned: boolean;
   raf: number;
   timer: number;
   countStart: number;
@@ -70,6 +71,16 @@ function subscribeCoarse(onChange: () => void) {
 const isCoarse = () => window.matchMedia?.(COARSE).matches ?? false;
 const never = () => () => {};
 
+const NARROW = "(orientation: portrait) and (max-width: 600px)";
+
+function subscribeNarrow(onChange: () => void) {
+  const query = window.matchMedia?.(NARROW);
+  query?.addEventListener("change", onChange);
+  return () => query?.removeEventListener("change", onChange);
+}
+
+const isNarrow = () => window.matchMedia?.(NARROW).matches ?? false;
+
 function halt(game: Game) {
   if (game.raf) cancelAnimationFrame(game.raf);
   game.raf = 0;
@@ -90,6 +101,7 @@ export function Drive({ embedded = false }: { embedded?: boolean }) {
     keys: {},
     touch: {},
     tilt: 0,
+    turned: false,
     raf: 0,
     timer: 0,
     countStart: 0,
@@ -110,19 +122,33 @@ export function Drive({ embedded = false }: { embedded?: boolean }) {
   const coarse = useSyncExternalStore(subscribeCoarse, isCoarse, () => false);
   const [full, setFull] = useState(false);
   const [tilt, setTilt] = useState(false);
+  const upright = useSyncExternalStore(subscribeNarrow, isNarrow, () => false);
+  // A phone held upright gets the game turned on its side.
+  const turned = full && coarse && upright;
   const [tiltNote, setTiltNote] = useState("");
   const playRef = useRef<HTMLDivElement>(null);
 
   // Real full screen where the browser allows it. iPhones do not, so the class below
   // also covers the window.
+  // The whole page goes full screen, not the game box: browsers ignore rotation on the
+  // full screen element itself.
   function enterFull() {
     setFull(true);
     if (document.fullscreenElement) return;
-    void playRef.current?.requestFullscreen?.().catch(() => {});
+    void document.documentElement
+      .requestFullscreen?.()
+      // Android can lock the screen sideways. Elsewhere the game is rotated instead.
+      .then(() => {
+        const orientation = window.screen.orientation as unknown as
+          { lock?: (to: string) => Promise<void> } | undefined;
+        if (isCoarse()) return orientation?.lock?.("landscape");
+      })
+      .catch(() => {});
   }
 
   function exitFull() {
     setFull(false);
+    window.screen.orientation?.unlock?.();
     if (document.fullscreenElement)
       void document.exitFullscreen?.().catch(() => {});
   }
@@ -142,6 +168,10 @@ export function Drive({ embedded = false }: { embedded?: boolean }) {
   }, [full]);
 
   useEffect(() => {
+    game.current.turned = turned;
+  }, [turned]);
+
+  useEffect(() => {
     if (!tilt) return;
     const g = game.current;
     let heard = false;
@@ -152,7 +182,8 @@ export function Drive({ embedded = false }: { embedded?: boolean }) {
       g.tilt = steerFromTilt(
         event.beta,
         event.gamma,
-        window.screen.orientation?.angle ?? 0,
+        // A game turned by us reads like a screen turned by the phone.
+        g.turned ? 90 : (window.screen.orientation?.angle ?? 0),
       );
     };
     window.addEventListener("deviceorientation", onTilt);
@@ -389,6 +420,8 @@ export function Drive({ embedded = false }: { embedded?: boolean }) {
           ref={playRef}
           className={full ? `${styles.play} ${styles.full}` : styles.play}
           data-full={full || undefined}
+          data-touch={(full && coarse) || undefined}
+          data-turned={turned || undefined}
           data-mode={mode}
         >
           {full && (
@@ -645,6 +678,7 @@ export function Drive({ embedded = false }: { embedded?: boolean }) {
             <div className={styles.pad}>
               {!tilt && (
                 <Joystick
+                  turned={turned}
                   onSteer={(value) => {
                     game.current.touch.steer = value;
                   }}

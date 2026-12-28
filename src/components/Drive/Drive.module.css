@@ -663,40 +663,78 @@
   color: var(--ink);
   font: 500 12px var(--font-mono);
 }
-@media (orientation: landscape) and (max-height: 540px) {
-  .full .stage {
-    width: min(100%, calc((100dvh - 16px) * 1.6));
-  }
-  .full .leave {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    z-index: 3;
-  }
-  .full .pad {
-    position: absolute;
-    right: 12px;
-    bottom: 12px;
-    left: 12px;
-    z-index: 2;
-    width: auto;
-    max-width: none;
-    pointer-events: none;
-  }
-  .full .pad > * {
-    pointer-events: auto;
-  }
-  .full .tilt {
-    order: -1;
-    width: auto;
-    margin-right: auto;
-  }
-  .full .stick + .tilt {
-    margin-right: 0;
-  }
+/* Touch screens: the track takes the whole height and the controls sit over its
+   bottom corners. */
+.full {
+  --fh: 100dvh;
+  justify-content: safe center;
+  background: var(--bg);
+}
+.full[data-turned] {
+  inset: 0 auto auto 100vw;
+  width: 100dvh;
+  height: 100vw;
+  padding: 8px;
+  transform: rotate(90deg);
+  transform-origin: top left;
+  --fh: 100vw;
+}
+.full[data-touch] .stage {
+  width: min(100%, calc((var(--fh) - 16px) * 1.6));
+}
+.full[data-touch] .hud {
+  position: absolute;
+  padding: 0;
+  gap: 4px;
+}
+.full[data-touch] .leave {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+}
+.full[data-touch] .pad {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  z-index: 2;
+  width: auto;
+  max-width: none;
+  pointer-events: none;
+}
+.full[data-touch] .pad > * {
+  pointer-events: auto;
+  opacity: 0.85;
+}
+.full[data-touch] .tilt {
+  order: -1;
+  width: auto;
+  padding: 0 10px;
+}
+.full[data-touch] .stick {
+  order: -2;
+  margin-right: 0;
+}
+.full[data-touch] .tilt {
+  margin-right: auto;
 }
 /* Out of the way of the menu and the race ticket. */
 .full[data-mode="menu"] .pad,
 .full[data-mode="over"] .pad {
   display: none;
+}
+/* A phone on its side is short, so the race ticket is packed tighter. */
+.full[data-touch] .body {
+  padding: 12px 16px;
+}
+.full[data-touch] .ticketTitle {
+  margin-block: 4px;
+  font-size: 20px;
+}
+.full[data-touch] .stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.full[data-touch] .statValue {
+  font-size: 22px;
 }

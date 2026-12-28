@@ -5,7 +5,14 @@ import styles from "./Drive.module.css";
 const DEAD_ZONE = 0.12;
 
 // A steering stick: only left and right matter.
-export function Joystick({ onSteer }: { onSteer: (value: number) => void }) {
+export function Joystick({
+  onSteer,
+  turned = false,
+}: {
+  onSteer: (value: number) => void;
+  // The game is rotated a quarter turn, so "across" the stick is down the screen.
+  turned?: boolean;
+}) {
   const [value, setValue] = useState(0);
   const held = useRef<number | null>(null);
 
@@ -17,8 +24,9 @@ export function Joystick({ onSteer }: { onSteer: (value: number) => void }) {
   function move(event: PointerEvent<HTMLDivElement>) {
     if (held.current !== event.pointerId) return;
     const box = event.currentTarget.getBoundingClientRect();
-    const half = box.width / 2 || 1;
-    set(Math.max(-1, Math.min(1, (event.clientX - box.left - half) / half)));
+    const half = (turned ? box.height : box.width) / 2 || 1;
+    const at = turned ? event.clientY - box.top : event.clientX - box.left;
+    set(Math.max(-1, Math.min(1, (at - half) / half)));
   }
 
   function release() {
