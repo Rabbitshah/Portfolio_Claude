@@ -502,28 +502,40 @@
   gap: 8px;
   margin-top: 12px;
 }
-.stick {
-  position: relative;
-  width: 150px;
-  height: 72px;
+.wheel {
+  width: 132px;
+  height: 132px;
   margin-right: auto;
-  border: 1px solid var(--line-btn);
-  border-radius: 999px;
-  background: var(--panel);
+  border-radius: 50%;
+  cursor: grab;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-.knob {
-  position: absolute;
-  top: 50%;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--ink);
-  transform: translate(-50%, -50%);
+.wheel svg {
+  display: block;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
+}
+.rim {
+  fill: rgb(0 0 0 / 25%);
+  stroke: var(--ink);
+  stroke-width: 11;
+}
+.spoke {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 9;
+}
+.hub {
+  fill: var(--ink);
+}
+.marker {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 9;
 }
 .tilt {
   order: 3;
@@ -712,12 +724,35 @@
   width: auto;
   padding: 0 10px;
 }
-.full[data-touch] .stick {
+.full[data-touch] .wheel {
   order: -2;
   margin-right: 0;
 }
 .full[data-touch] .tilt {
   margin-right: auto;
+}
+/* Tilt steering replaces the wheel: a foot on each side, Brake left and Accelerate right. */
+.pad[data-tilt] {
+  justify-content: space-between;
+}
+.pad[data-tilt] .hold {
+  min-width: 112px;
+}
+.pad[data-tilt] .tilt,
+.full[data-touch] .pad[data-tilt] .tilt {
+  order: 3;
+  width: 100%;
+  margin: 0;
+}
+.full[data-touch] .pad[data-tilt] .tilt {
+  order: 0;
+  width: auto;
+}
+.pad[data-tilt] .hold[data-key="down"] {
+  order: -1;
+}
+.full[data-touch] .pad[data-tilt] .hold[data-key="up"] {
+  order: 1;
 }
 /* Out of the way of the menu and the race ticket. */
 .full[data-mode="menu"] .pad,
@@ -737,4 +772,44 @@
 }
 .full[data-touch] .statValue {
   font-size: 22px;
+}
+/* The race ticket on a phone held upright, outside full screen. */
+@media (max-width: 699px) {
+  .play:not(.full)[data-mode="over"] .pad,
+  .play:not(.full)[data-mode="over"] .hud {
+    display: none;
+  }
+  .play:not(.full) .body {
+    padding: 14px;
+  }
+  .play:not(.full) .ticketKicker {
+    letter-spacing: 0.08em;
+  }
+  .play:not(.full) .ticketTitle {
+    margin-top: 6px;
+    font-size: 20px;
+    line-height: 1.2;
+  }
+  .play:not(.full) .stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .play:not(.full) .statValue {
+    font-size: 18px;
+  }
+  .play:not(.full) .field {
+    flex-basis: 100%;
+  }
+  .play:not(.full) .post {
+    width: 100%;
+  }
+  .play:not(.full) .actions {
+    flex-wrap: nowrap;
+  }
+  .play:not(.full) .change,
+  .play:not(.full) .again {
+    flex: 1;
+    padding: 0 8px;
+  }
 }

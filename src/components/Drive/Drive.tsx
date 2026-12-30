@@ -9,7 +9,7 @@ import type { Car, Keys } from "@/lib/drive/engine";
 import { loadScores, sanitizeName, saveScore } from "@/lib/drive/scores";
 import { steerFromTilt } from "@/lib/drive/tilt";
 import { drawScene } from "./draw";
-import { Joystick } from "./Joystick";
+import { Wheel } from "./Wheel";
 import styles from "./Drive.module.css";
 
 type Mode = "menu" | "countdown" | "play" | "over";
@@ -188,7 +188,7 @@ export function Drive({ embedded = false }: { embedded?: boolean }) {
     };
     window.addEventListener("deviceorientation", onTilt);
     const wait = window.setTimeout(() => {
-      if (!heard) setTiltNote("No tilt sensor found. Use the stick.");
+      if (!heard) setTiltNote("No tilt sensor found. Use the wheel.");
     }, 1500);
     return () => {
       window.removeEventListener("deviceorientation", onTilt);
@@ -206,7 +206,7 @@ export function Drive({ embedded = false }: { embedded?: boolean }) {
     if (sensor?.requestPermission) {
       const answer = await sensor.requestPermission().catch(() => "denied");
       if (answer !== "granted") {
-        setTiltNote("Motion access was not allowed. Use the stick.");
+        setTiltNote("Motion access was not allowed. Use the wheel.");
         return;
       }
     }
@@ -675,10 +675,9 @@ export function Drive({ embedded = false }: { embedded?: boolean }) {
           </div>
 
           {coarse && (
-            <div className={styles.pad}>
+            <div className={styles.pad} data-tilt={tilt || undefined}>
               {!tilt && (
-                <Joystick
-                  turned={turned}
+                <Wheel
                   onSteer={(value) => {
                     game.current.touch.steer = value;
                   }}
@@ -697,6 +696,7 @@ export function Drive({ embedded = false }: { embedded?: boolean }) {
                   key={key}
                   type="button"
                   className={styles.hold}
+                  data-key={key}
                   onPointerDown={(e) => {
                     // Keeps the focus on the track.
                     e.preventDefault();
