@@ -49,8 +49,33 @@ export function Research({ paper }: { paper: Paper }) {
               once both are confirmed against the paper's own results. */}
         </div>
 
-        {/* TODO(content): add the "Read the paper" link once the paper has a confirmed
-            IEEE Xplore URL or DOI in content/papers.ts. */}
+        <div className={styles.paper}>
+          <h2 className={styles.paperTitle}>{paper.title}</h2>
+          {paper.authors && (
+            <p className={styles.byline}>{paper.authors.join(", ")}</p>
+          )}
+          <p className={styles.byline}>
+            {paper.venue}
+            {paper.pages ? `, pp. ${paper.pages}` : ""}
+          </p>
+          {paper.highlights && (
+            <ul className={styles.points}>
+              {paper.highlights.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
+          )}
+          {paper.url && (
+            <a
+              href={paper.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.read}
+            >
+              Read on IEEE Xplore ↗
+            </a>
+          )}
+        </div>
 
         <ReplaySlider />
       </div>

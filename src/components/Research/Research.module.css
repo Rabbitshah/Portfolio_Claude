@@ -386,3 +386,37 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.paper {
+  display: grid;
+  gap: 8px;
+  margin: 20px 0;
+}
+.paperTitle {
+  margin: 0;
+  font: 700 20px/1.3 var(--font-heading);
+}
+.byline {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.points {
+  margin: 4px 0;
+  padding-left: 18px;
+  list-style: disc;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.read {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--line-btn);
+  border-radius: 999px;
+  color: var(--ink);
+  text-decoration: none;
+}

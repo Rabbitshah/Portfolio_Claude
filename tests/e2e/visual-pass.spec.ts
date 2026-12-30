@@ -260,17 +260,19 @@ test("ID card: reduced motion offers the other line by button", async ({
 test.describe("phone menu", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test("has a theme button, and it changes the card's picture", async ({
+  test("has a pull cord, and it changes the card's picture", async ({
     page,
   }) => {
     await page.goto("/");
     expect(await shots(page)).toEqual(NIGHT);
-    await page.getByRole("button", { name: "Open menu" }).click();
-    const toggle = page.getByRole("button", {
-      name: "Toggle day and night theme",
+    const cord = page.getByRole("button", {
+      name: "Pull down to switch day and night theme",
     });
-    expect((await toggle.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-    await toggle.click();
+    const box = (await cord.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height - 16);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height + 40);
+    await page.mouse.up();
     await expect.poll(() => shots(page)).toEqual(DAY);
   });
 });
@@ -290,10 +292,14 @@ test.describe("without JavaScript", () => {
   });
 });
 
-test("Drive mode is linked from the home page", async ({ page }) => {
+test("Drive mode is a section of the home page, with no link to it", async ({
+  page,
+}) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Drive mode", exact: true }).click();
-  await expect(page).toHaveURL(/#drive$/);
+  await expect(
+    page.getByRole("link", { name: "Drive mode", exact: true }),
+  ).toHaveCount(0);
+  await page.locator("#drive").scrollIntoViewIfNeeded();
   await expect(
     page.getByRole("button", { name: "Start engine" }),
   ).toBeVisible();

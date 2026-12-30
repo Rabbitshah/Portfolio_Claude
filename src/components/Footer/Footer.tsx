@@ -1,4 +1,3 @@
-import { PAGES_LIVE } from "@/components/SiteNav/navItems";
 import { site } from "@/lib/content";
 import { Eyes } from "./Eyes";
 import { Traffic } from "./Traffic";
@@ -42,11 +41,6 @@ export function Footer() {
           >
             LinkedIn ↗
           </a>
-          {PAGES_LIVE.drive && (
-            <a href="#drive" className={styles.outline}>
-              Drive mode
-            </a>
-          )}
         </div>
 
         <div className={styles.car} data-finish-car aria-hidden="true">

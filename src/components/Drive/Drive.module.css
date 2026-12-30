@@ -813,3 +813,15 @@
     padding: 0 8px;
   }
 }
+/* Steering, pedals and tilt belong to the game, so they show only in full screen. */
+.play:not(.full) .pad {
+  display: none;
+}
+/* Phones and tablets: keyboard help and the side panels are not drive options there, and
+   leaving them out keeps the home page from growing when the game loads. */
+@media (max-width: 1099px) {
+  .aside,
+  .hint {
+    display: none;
+  }
+}

@@ -14,6 +14,9 @@ export interface Paper {
   metricsNote?: string;
   doi?: string;
   url?: string;
+  authors?: string[];
+  pages?: string;
+  highlights?: string[];
   relatedProject?: string; // slug in projects.ts
 }
 
@@ -22,7 +25,7 @@ export const papers: Paper[] = [
     slug: "neat-autonomous-car",
     title: "Evolutionary Autonomous Car Navigation Using NEAT Algorithm",
     venue:
-      "IEEE ICSCDS-2025, International Conference on Sustainable Computing and Data Science",
+      "3rd International Conference on Sustainable Computing and Data Communication Systems (ICSCDS 2025), IEEE",
     venueShort: "IEEE · ICSCDS-2025",
     year: 2025,
     role: "Co-author",
@@ -33,9 +36,22 @@ export const papers: Paper[] = [
       { label: "Track completion", value: "97%" },
       { label: "Faster training than deep RL (8 h vs 48 h)", value: "6×" },
     ],
-    // TODO(content): add the IEEE Xplore URL or DOI. Do not guess it.
-    doi: undefined,
-    url: undefined,
+    url: "https://ieeexplore.ieee.org/document/11167302/",
+    authors: [
+      "P. Shrivastav",
+      "P. Darji",
+      "D. Patel",
+      "M. Shah",
+      "T. Grace Shalini",
+    ],
+    pages: "1902–1908",
+    // From the published abstract.
+    highlights: [
+      "NEAT evolves both the shape of the neural network and its weights.",
+      "The car senses the road with distance sensors inside a custom-built simulation.",
+      "The roads include traffic lights, stopping zones and moving obstacles.",
+      "Controllers learn to avoid collisions and to follow the traffic rules.",
+    ],
   },
   {
     slug: "profolio-ijcrt",

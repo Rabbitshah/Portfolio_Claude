@@ -37,14 +37,17 @@ describe("/research page", () => {
     expect(screen.getByText(neat.venueShort)).toBeTruthy();
   });
 
-  it("leaves out unconfirmed figures, the paper link and the other paper", () => {
+  it("leaves out unconfirmed figures, and the other paper", () => {
     const { container } = render(<ResearchPage />);
     const text = container.textContent ?? "";
     expect(text).not.toMatch(/97|6×|Track completion|Training time/i);
-    expect(text).not.toMatch(/Read the paper|ProFolio|IJCRT/i);
+    expect(text).not.toMatch(/ProFolio|IJCRT/i);
     expect(text).not.toMatch(/\[(TO|CONFIRM|DOI|screenshot)/);
     const links = Array.from(container.querySelectorAll("a"));
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/#experience"]);
+    expect(links.map((a) => a.getAttribute("href"))).toEqual([
+      neat.url,
+      "/#experience",
+    ]);
   });
 
   it("links the next chapter to the experience section", () => {

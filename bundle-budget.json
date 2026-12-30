@@ -1,6 +1,6 @@
 {
   "route": "/",
-  "baselineKb": 160.7,
+  "baselineKb": 163.4,
   "toleranceKb": 2,
   "warnAboveKb": 170,
   "history": [

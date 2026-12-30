@@ -73,43 +73,37 @@ test.describe("desktop 1440x900", () => {
 test.describe("mobile 390x844", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test("mobile menu link lands at the top of the screen", async ({ page }) => {
+  test("mobile menu link lands under the tab bar", async ({ page }) => {
     await openHome(page);
-    await page.getByRole("button", { name: "Open menu" }).click();
     await page
-      .getByRole("dialog")
-      .getByRole("link", { name: /CERTIFICATIONS/ })
+      .getByRole("navigation", { name: "Mobile" })
+      .getByRole("link", { name: "Certs" })
       .click();
-    await expect(page.getByRole("dialog")).toBeHidden();
     const y = await settledTop(page, "certifications");
-    expect(y).toBeGreaterThanOrEqual(0);
-    expect(y).toBeLessThanOrEqual(20);
+    expect(y).toBeGreaterThanOrEqual(56);
+    expect(y).toBeLessThanOrEqual(76);
   });
-  test("hero button Say hi lands at the top of the screen", async ({
-    page,
-  }) => {
+  test("hero button Say hi lands under the tab bar", async ({ page }) => {
     await openHome(page);
     await page
       .locator(".hero-snap")
       .getByRole("link", { name: "Say hi", exact: true })
       .click();
     const y = await settledTop(page, "contact");
-    expect(y).toBeGreaterThanOrEqual(0);
-    expect(y).toBeLessThanOrEqual(20);
+    expect(y).toBeGreaterThanOrEqual(56);
+    expect(y).toBeLessThanOrEqual(76);
   });
-  test("about button Say hi lands at the top of the screen", async ({
-    page,
-  }) => {
+  test("about button Say hi lands under the tab bar", async ({ page }) => {
     await openHome(page);
     await page
       .locator("#about")
       .getByRole("link", { name: "Say hi", exact: true })
       .click();
     const y = await settledTop(page, "contact");
-    expect(y).toBeGreaterThanOrEqual(0);
-    expect(y).toBeLessThanOrEqual(20);
+    expect(y).toBeGreaterThanOrEqual(56);
+    expect(y).toBeLessThanOrEqual(76);
   });
-  test("about button See projects lands at the top of the screen", async ({
+  test("about button See projects lands under the tab bar", async ({
     page,
   }) => {
     test.skip(!PAGES_LIVE.gallery, "gallery on hold");
@@ -119,7 +113,7 @@ test.describe("mobile 390x844", () => {
       .getByRole("link", { name: "See projects", exact: true })
       .click();
     const y = await settledTop(page, "projects");
-    expect(y).toBeGreaterThanOrEqual(0);
-    expect(y).toBeLessThanOrEqual(20);
+    expect(y).toBeGreaterThanOrEqual(56);
+    expect(y).toBeLessThanOrEqual(76);
   });
 });

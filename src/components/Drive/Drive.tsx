@@ -148,6 +148,8 @@ export function Drive({ embedded = false }: { embedded?: boolean }) {
 
   function exitFull() {
     setFull(false);
+    // Touch screens have no controls outside full screen, so a race cannot go on there.
+    if (coarse && (mode === "countdown" || mode === "play")) toMenu();
     window.screen.orientation?.unlock?.();
     if (document.fullscreenElement)
       void document.exitFullscreen?.().catch(() => {});

@@ -113,12 +113,12 @@ it("renders the Certifications and Skills sections with their h2", () => {
   expect(container.querySelectorAll("section#skills dl > div")).toHaveLength(8);
 });
 
-it("renders the Contact section with its h2 and four links inside #contact", () => {
+it("renders the Contact section with its h2 and three links inside #contact", () => {
   const { container } = render(<Home />);
   expect(container.querySelector("footer#contact h2")?.textContent).toBe(
     "You made it to the end. Say hi.",
   );
-  expect(container.querySelectorAll("footer#contact a")).toHaveLength(4);
+  expect(container.querySelectorAll("footer#contact a")).toHaveLength(3);
 });
 
 it("does not render the old Understory sections", () => {

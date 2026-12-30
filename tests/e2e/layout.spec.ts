@@ -21,7 +21,7 @@ for (const w of DESKTOP) {
     await page.goto("/");
     const nav = page.getByRole("navigation", { name: "Primary" });
     await expect(nav).toBeVisible();
-    await expect(page.getByRole("button", { name: "Open menu" })).toBeHidden();
+    await expect(page.getByRole("navigation", { name: "Mobile" })).toBeHidden();
     const boxes = await nav.locator("a, button").evaluateAll((els) =>
       els.map((e) => {
         const r = e.getBoundingClientRect();
@@ -44,21 +44,16 @@ for (const w of DESKTOP) {
   });
 }
 for (const w of MOBILE) {
-  test(`mobile bar has 20px side padding at ${w}`, async ({ page }) => {
+  test(`mobile tab bar fits at ${w}`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: 800 });
     await page.goto("/");
     await expect(
       page.getByRole("navigation", { name: "Primary" }),
     ).toBeHidden();
-    const logo = await page
-      .getByRole("link", { name: "Maanav Shah, home" })
-      .first()
-      .boundingBox();
-    const menu = await page
-      .getByRole("button", { name: "Open menu" })
-      .boundingBox();
-    expect(Math.abs(logo!.x - 20)).toBeLessThanOrEqual(1);
-    expect(Math.abs(menu!.x + menu!.width - (w - 20))).toBeLessThanOrEqual(1);
-    expect(logo!.y).toBeGreaterThanOrEqual(19);
+    const box = (await page
+      .getByRole("navigation", { name: "Mobile" })
+      .boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(w);
   });
 }

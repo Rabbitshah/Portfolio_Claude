@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { settledTop, TALL } from "./helpers/settle";
 import { PAGES_LIVE } from "../../src/components/SiteNav/navItems";
 
-// Every nav anchor lands under the bar at 1280px (inline nav) and at the top of the screen at 390px (menu).
+// Every nav anchor lands under the bar at 1280px (inline nav) and under the tab bar at 390px.
 const ANCHORS = [
   { id: "about", name: "ABOUT" },
   { id: "experience", name: "EXPERIENCE" },
@@ -34,20 +34,27 @@ test.describe("1280x800", () => {
 test.describe("390x844", () => {
   test.use({ viewport: { width: 390, height: 844 } });
   for (const a of ANCHORS) {
-    test(`menu ${a.name} lands at the top of the screen`, async ({ page }) => {
+    test(`menu ${a.name} lands under the tab bar`, async ({ page }) => {
       if (a.id === "projects")
         test.skip(!PAGES_LIVE.gallery, "gallery on hold");
       await page.goto("/");
       await page.addStyleTag({ content: TALL });
-      await page.getByRole("button", { name: "Open menu" }).click();
       await page
-        .getByRole("dialog")
-        .getByRole("link", { name: new RegExp(a.name) })
+        .getByRole("navigation", { name: "Mobile" })
+        .getByRole("link", {
+          name: {
+            about: "About",
+            experience: "Work",
+            projects: "Projects",
+            certifications: "Certs",
+            skills: "Skills",
+            contact: "Contact",
+          }[a.id],
+        })
         .click();
-      await expect(page.getByRole("dialog")).toBeHidden();
       const y = await settledTop(page, a.id);
-      expect(y).toBeGreaterThanOrEqual(0);
-      expect(y).toBeLessThanOrEqual(20);
+      expect(y).toBeGreaterThanOrEqual(56);
+      expect(y).toBeLessThanOrEqual(76);
     });
   }
 });

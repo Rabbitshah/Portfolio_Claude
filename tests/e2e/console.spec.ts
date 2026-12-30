@@ -32,7 +32,7 @@ for (const path of ["/"]) {
     expect(problems).toEqual([]);
   });
 
-  test(`no console errors or warnings with the menu and theme toggle: ${path}`, async ({
+  test(`no console errors or warnings with the theme cord: ${path}`, async ({
     page,
   }) => {
     const problems = collectProblems(page);
@@ -40,14 +40,9 @@ for (const path of ["/"]) {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
 
-    await page.getByRole("button", { name: "Open menu" }).click();
-    const dialog = page.getByRole("dialog", { name: "Site menu" });
-    await expect(dialog).toBeVisible();
-    await dialog
-      .getByRole("button", { name: "Toggle light and dark theme" })
-      .click();
-    await page.keyboard.press("Escape");
-    await expect(dialog).toBeHidden();
+    await page
+      .getByRole("button", { name: "Pull down to switch day and night theme" })
+      .press("Enter");
 
     expect(problems).toEqual([]);
   });

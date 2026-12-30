@@ -257,6 +257,9 @@ export const papersSchema: z.ZodType<Paper[]> = z
       year: z.number().int(),
       role: text,
       summary: text,
+      authors: z.array(text).optional(),
+      pages: text.optional(),
+      highlights: z.array(text).optional(),
       metrics: z.array(z.strictObject({ label: text, value: text })).optional(),
       metricsNote: text.optional(),
       doi: z

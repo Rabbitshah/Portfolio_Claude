@@ -6,14 +6,16 @@ import { MobileMenu } from "@/components/MobileMenu/MobileMenu";
 afterEach(cleanup);
 
 describe("landmarks", () => {
-  it("keeps the mobile bar's home link and trigger inside a header", () => {
+  it("keeps the mobile bar's home link and cord inside a header", () => {
     render(<MobileMenu />);
     const banner = screen.getByRole("banner");
     expect(
       within(banner).getByRole("link", { name: "Maanav Shah, home" }),
     ).toBeTruthy();
     expect(
-      within(banner).getByRole("button", { name: "Open menu" }),
+      within(banner).getByRole("button", {
+        name: "Pull down to switch day and night theme",
+      }),
     ).toBeTruthy();
   });
 
