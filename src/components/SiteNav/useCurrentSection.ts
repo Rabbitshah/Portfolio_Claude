@@ -20,14 +20,25 @@ function useSectionInView(enabled: boolean): NavId | undefined {
   useEffect(() => {
     if (!enabled || typeof IntersectionObserver === "undefined") return;
     const visible = new Set<string>();
+    // The footer is too short to reach the band, so the end of the page is "contact".
+    const atEnd = () =>
+      window.scrollY > 0 &&
+      window.scrollY + window.innerHeight >=
+        document.documentElement.scrollHeight - 2;
+    const update = () => {
+      const hit = atEnd()
+        ? "contact"
+        : SECTION_IDS.find((id) => visible.has(id));
+      setSeen({ path: pathname, id: hit });
+    };
+    window.addEventListener("scroll", update, { passive: true });
     const observer = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
           if (e.isIntersecting) visible.add(e.target.id);
           else visible.delete(e.target.id);
         }
-        const hit = SECTION_IDS.find((id) => visible.has(id));
-        setSeen({ path: pathname, id: hit });
+        update();
       },
       // A thin band near the top of the screen decides the current section.
       { rootMargin: "-20% 0px -75% 0px" },
@@ -38,6 +49,7 @@ function useSectionInView(enabled: boolean): NavId | undefined {
     }
     return () => {
       observer.disconnect();
+      window.removeEventListener("scroll", update);
       // A later visit to the same path must see its section again.
       setSeen(undefined);
     };

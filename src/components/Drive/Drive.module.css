@@ -773,44 +773,71 @@
 .full[data-touch] .statValue {
   font-size: 22px;
 }
-/* The race ticket on a phone held upright, outside full screen. */
+/* The race ticket on a phone held upright, outside full screen. It is the only card:
+   the track and its frame step aside so it gets the full width and room to breathe. */
 @media (max-width: 699px) {
   .play:not(.full)[data-mode="over"] .pad,
-  .play:not(.full)[data-mode="over"] .hud {
+  .play:not(.full)[data-mode="over"] .hud,
+  .play:not(.full)[data-mode="over"] .canvas,
+  .play:not(.full) .ticketNote {
     display: none;
   }
+  .play:not(.full)[data-mode="over"] .stage {
+    border: 0;
+    background: none;
+  }
+  .play:not(.full) .scrim {
+    padding: 0;
+    background: none;
+  }
+  .play:not(.full) .shadow {
+    filter: none;
+  }
   .play:not(.full) .body {
-    padding: 14px;
+    padding: 28px 20px;
   }
   .play:not(.full) .ticketKicker {
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
   }
   .play:not(.full) .ticketTitle {
-    margin-top: 6px;
-    font-size: 20px;
-    line-height: 1.2;
+    margin-top: 12px;
+    font-size: 22px;
+    line-height: 1.35;
+    text-wrap: balance;
   }
   .play:not(.full) .stats {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
-    margin-top: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 12px;
+    margin-top: 20px;
+    padding: 20px 0;
   }
   .play:not(.full) .statValue {
-    font-size: 18px;
+    margin-top: 6px;
+    font-size: 26px;
+  }
+  .play:not(.full) .save {
+    gap: 12px;
+    margin-top: 20px;
   }
   .play:not(.full) .field {
     flex-basis: 100%;
   }
   .play:not(.full) .post {
     width: 100%;
+    height: 50px;
+  }
+  .play:not(.full) .empty {
+    margin-top: 20px;
   }
   .play:not(.full) .actions {
-    flex-wrap: nowrap;
+    flex-direction: column-reverse;
+    gap: 12px;
+    margin-top: 24px;
   }
   .play:not(.full) .change,
   .play:not(.full) .again {
-    flex: 1;
-    padding: 0 8px;
+    width: 100%;
+    height: 52px;
   }
 }
 /* Steering, pedals and tilt belong to the game, so they show only in full screen. */

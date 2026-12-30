@@ -40,6 +40,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     // suppressHydrationWarning: the inline scripts set data-theme and data-js before React hydrates.
     <html
       lang="en"
+      // Next jumps straight to the section on a page change instead of scrolling to it.
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${heading.variable} ${sans.variable} ${mono.variable}`}
     >

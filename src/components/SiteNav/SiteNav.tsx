@@ -1,6 +1,7 @@
 "use client";
 
 import { toggleTheme } from "@/lib/theme";
+import Link from "next/link";
 import styles from "./SiteNav.module.css";
 import { GitHubIcon, LinkedInIcon } from "./icons";
 import {
@@ -33,7 +34,7 @@ export function SiteNav({ active }: { active?: NavId }) {
     >
       <div className={styles.links}>
         {VISIBLE_NAV_ITEMS.map((item) => (
-          <a
+          <Link
             key={item.id}
             href={item.href}
             className={styles.link}
@@ -45,7 +46,7 @@ export function SiteNav({ active }: { active?: NavId }) {
             }}
           >
             {item.label}
-          </a>
+          </Link>
         ))}
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>

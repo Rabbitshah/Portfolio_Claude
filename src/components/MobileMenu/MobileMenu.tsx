@@ -55,7 +55,7 @@ export function MobileMenu() {
           const { name, icon: Icon } = TABS[item.id];
           const selected = open === item.id;
           return (
-            <a
+            <Link
               key={item.id}
               href={item.href}
               aria-label={name}
@@ -66,7 +66,7 @@ export function MobileMenu() {
             >
               <Icon size={18} aria-hidden="true" />
               {selected && <span className={styles.name}>{name}</span>}
-            </a>
+            </Link>
           );
         })}
       </nav>
