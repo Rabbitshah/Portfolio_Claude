@@ -107,6 +107,7 @@ export function IdTag({ hero = false }: { hero?: boolean }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const hangRef = useRef<HTMLDivElement>(null);
   const stepRef = useRef(0);
+  const pointer = useRef<{ x: number; y: number } | null>(null);
   const cardRef = useRef<HTMLButtonElement>(null);
   const ropeRef = useRef<SVGPathElement>(null);
   const glassRef = useRef<HTMLDivElement>(null);
@@ -133,7 +134,7 @@ export function IdTag({ hero = false }: { hero?: boolean }) {
       {
         isStill: () => still.current,
         canSmash: () => stepRef.current === 0,
-        onPull: toggleTheme,
+        onPull: () => toggleTheme(pointer.current),
         onCrash: (at) => {
           setShake(true);
           setImpact(at);
@@ -260,7 +261,13 @@ export function IdTag({ hero = false }: { hero?: boolean }) {
         // Lifted off screen: out of the tab order and the accessibility tree.
         inert={step === 3}
         onClick={(event) => {
-          if (event.detail === 0) toggleTheme();
+          if (event.detail === 0) toggleTheme(event.currentTarget);
+        }}
+        onPointerMoveCapture={(event) => {
+          pointer.current = { x: event.clientX, y: event.clientY };
+        }}
+        onPointerUpCapture={(event) => {
+          pointer.current = { x: event.clientX, y: event.clientY };
         }}
         onPointerDown={(event) => {
           if (tag.current?.down(event.clientX, event.clientY)) {

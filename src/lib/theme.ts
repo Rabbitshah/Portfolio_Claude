@@ -19,12 +19,15 @@ function flipTheme() {
 
 /** Switches the theme. Where the browser can, the new one opens as a circle from `from`,
     the effect of the Animated Theme Toggler by arunachalam on 21st.dev. */
-export function toggleTheme(from?: Element | null) {
+export function toggleTheme(from?: Element | { x: number; y: number } | null) {
   const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   if (!document.startViewTransition || still) return flipTheme();
   const box = from instanceof Element ? from.getBoundingClientRect() : null;
-  const x = box ? box.left + box.width / 2 : window.innerWidth - 40;
-  const y = box ? box.top + box.height / 2 : 40;
+  // A point is where a pull was let go; an element is the button that was pressed.
+  const point = from && !(from instanceof Element) ? from : null;
+  const x =
+    point?.x ?? (box ? box.left + box.width / 2 : window.innerWidth - 40);
+  const y = point?.y ?? (box ? box.top + box.height / 2 : 40);
   const reach = Math.hypot(
     Math.max(x, window.innerWidth - x),
     Math.max(y, window.innerHeight - y),
