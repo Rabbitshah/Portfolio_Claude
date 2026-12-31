@@ -78,6 +78,9 @@
   font-weight: 600;
 }
 .outline {
+  background: none;
+  font: inherit;
+  cursor: pointer;
   padding: 0 22px;
   border: 1px solid var(--line-btn);
 }

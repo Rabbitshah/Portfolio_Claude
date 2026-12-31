@@ -138,14 +138,9 @@ describe("SiteNav", () => {
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark");
   });
 
-  it("renders [GET_CV] as a disabled button while there is no CV", () => {
+  it("shows no CV button while there is no CV", () => {
     render(<SiteNav />);
-    const cv = screen.getByText("[GET_CV]") as HTMLButtonElement;
-    expect(cv.tagName).toBe("BUTTON");
-    expect(cv.type).toBe("button");
-    expect(cv.disabled).toBe(true);
-    expect(cv.title).toBe("CV coming soon");
-    expect(cv.style.height).toBe("44px");
+    expect(screen.queryByText("[GET_CV]")).toBeNull();
   });
 
   it("does not crash without IntersectionObserver and marks nothing", () => {

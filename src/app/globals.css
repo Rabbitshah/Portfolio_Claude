@@ -806,3 +806,30 @@
   animation: none;
   mix-blend-mode: normal;
 }
+
+/* How far down the page you are: a thin line along the top. Pure CSS, so it costs no script;
+   browsers without scroll timelines simply do not show it. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 60;
+      height: 3px;
+      background: var(--accent);
+      transform-origin: 0 50%;
+      animation: page-progress linear both;
+      animation-timeline: scroll(root);
+      pointer-events: none;
+    }
+  }
+}
+@keyframes page-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

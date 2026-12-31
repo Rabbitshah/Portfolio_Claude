@@ -36,25 +36,17 @@ it("links to contact, and to projects only with the gallery", () => {
   expect(sayHi.querySelector("span")?.getAttribute("aria-hidden")).toBe("true");
 });
 
-it("has a picture slot and one definition list of six rows", () => {
+it("has no placeholders and one definition list of five rows", () => {
   const { container } = render(<About />);
-  const slot = container.querySelector("[data-picture-slot]");
-  expect(slot?.textContent).toBe("Portrait: add a photo");
+  expect(container.textContent).not.toMatch(/add a photo|To be added/);
   const lists = container.querySelectorAll("dl");
   expect(lists).toHaveLength(1);
   const rows = lists[0]?.querySelectorAll(":scope > div") ?? [];
-  expect(rows).toHaveLength(6);
+  expect(rows).toHaveLength(5);
   const labels = Array.from(rows).map((row) =>
     row.querySelector("dt")?.textContent?.trim(),
   );
-  expect(labels).toEqual([
-    "LOCATION",
-    "EDUCATION",
-    "NOW",
-    "BEFORE",
-    "INTERESTS",
-    "SAY",
-  ]);
+  expect(labels).toEqual(["LOCATION", "EDUCATION", "NOW", "BEFORE", "SAY"]);
   for (const row of Array.from(rows)) {
     expect(row.querySelectorAll("dt")).toHaveLength(1);
     expect(row.querySelectorAll("dd")).toHaveLength(1);
@@ -71,7 +63,6 @@ it("reads the card values from the content files", () => {
     "B.Tech CSE, Parul University, 2022 - 2026",
     "Software Development Engineer, Praverse Tech",
     "Software Development Intern, NexGen Pharma Solutions",
-    "To be added",
     site.availability.label,
   ]);
   expect(experience[0]?.role).toBe("Software Development Engineer");

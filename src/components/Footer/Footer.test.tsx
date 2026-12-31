@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { cleanup, fireEvent, render } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 import { Footer } from "./Footer";
@@ -86,9 +86,11 @@ describe("Footer structure", () => {
     const road = container.querySelector<HTMLElement>("[data-traffic]")!;
     expect(road.children).toHaveLength(4);
     expect(road.getAttribute("aria-hidden")).toBe("true");
-    fireEvent.click(container.querySelector("button")!);
+    fireEvent.click(screen.getByRole("button", { name: /traffic/i }));
     expect(road.dataset.traffic).toBe("paused");
-    expect(container.querySelector("button")!.textContent).toBe("Play traffic");
+    expect(screen.getByRole("button", { name: /traffic/i }).textContent).toBe(
+      "Play traffic",
+    );
   });
 
   it("puts the pills in their own row below the headline, as in the canvas", () => {

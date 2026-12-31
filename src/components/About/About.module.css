@@ -84,6 +84,7 @@
 
 /* ---------- card ---------- */
 .card {
+  align-self: center;
   box-sizing: border-box;
   width: 520px;
   flex: none;
@@ -91,15 +92,6 @@
   border: 1px solid var(--line-scene);
   border-radius: 14px;
   background: var(--surface);
-}
-.slot {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  display: grid;
-  place-items: center;
-  background: var(--panel);
-  color: var(--muted);
-  font: 500 12px var(--font-mono);
 }
 .list {
   margin: 0;

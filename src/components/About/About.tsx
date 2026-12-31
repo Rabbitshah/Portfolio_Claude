@@ -28,8 +28,6 @@ function cardRows(): { label: string; value: string }[] {
       label: "BEFORE",
       value: before ? `${before.role}, ${before.org}` : MISSING,
     },
-    // TODO(content): interests are not in docs/content yet. Add them to site.ts.
-    { label: "INTERESTS", value: MISSING },
     { label: "SAY", value: site.availability.label },
   ];
 }
@@ -73,10 +71,7 @@ export function About() {
       </div>
 
       <div className={styles.card}>
-        {/* TODO(content): the About portrait is still missing. Replace this slot with the photo. */}
-        <div data-picture-slot className={styles.slot}>
-          Portrait: add a photo
-        </div>
+        {/* TODO(content): add the portrait here, and an INTERESTS row, when the owner sends them. */}
         <dl className={styles.list}>
           {cardRows().map((row) => (
             <div key={row.label} className={styles.row}>

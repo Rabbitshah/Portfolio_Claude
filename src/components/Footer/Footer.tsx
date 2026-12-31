@@ -1,4 +1,5 @@
 import { site } from "@/lib/content";
+import { CopyEmail } from "./CopyEmail";
 import { Eyes } from "./Eyes";
 import { Traffic } from "./Traffic";
 import { TyreTrail } from "./TyreTrail";
@@ -25,6 +26,7 @@ export function Footer() {
           <a href={`mailto:${site.contact.email}`} className={styles.primary}>
             Email me
           </a>
+          <CopyEmail email={site.contact.email} className={styles.outline} />
           <a
             href={site.links.github}
             target="_blank"

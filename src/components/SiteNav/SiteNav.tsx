@@ -105,21 +105,14 @@ export function SiteNav({ active }: { active?: NavId }) {
             <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
           </svg>
         </button>
-        <span aria-hidden="true" className={styles.divider} />
-        {CV_URL === null ? (
-          <button
-            type="button"
-            disabled
-            title="CV coming soon"
-            className={styles.cv}
-            style={{ height: "44px" }}
-          >
-            [GET_CV]
-          </button>
-        ) : (
-          <a href={CV_URL} className={styles.cv} style={{ height: "44px" }}>
-            [GET_CV]
-          </a>
+        {/* No button until there is a CV to download. */}
+        {CV_URL !== null && (
+          <>
+            <span aria-hidden="true" className={styles.divider} />
+            <a href={CV_URL} className={styles.cv} style={{ height: "44px" }}>
+              [GET_CV]
+            </a>
+          </>
         )}
       </div>
     </nav>
