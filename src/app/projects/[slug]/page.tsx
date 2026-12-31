@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ExplodedBoard } from "@/components/Exploded/ExplodedBoard";
+import { ShotGrid } from "@/components/Shots/ShotGrid";
 import { ComingSoon } from "@/components/ComingSoon/ComingSoon";
 import { explodedBoards, projects, site } from "@/lib/content";
 import { explodedFontClasses } from "@/lib/fonts";
@@ -66,10 +67,17 @@ export default async function ProjectPage({
   params,
 }: PageProps<"/projects/[slug]">) {
   const { board, soon } = await findBoard(params);
-  if (!board) return <ComingSoon title={soon.title} />;
+  if (!board)
+    return (
+      <>
+        <ComingSoon title={soon.title} />
+        <ShotGrid slug={soon.slug} />
+      </>
+    );
   return (
     <div className={explodedFontClasses}>
       <ExplodedBoard board={board} />
+      <ShotGrid slug={board.slug} />
     </div>
   );
 }

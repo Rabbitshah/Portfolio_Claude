@@ -5,6 +5,8 @@ import type { CSSProperties, MouseEvent } from "react";
 import type { FeaturedProject } from "@/lib/content";
 import { go, markArrival, prefersStill } from "./arrival";
 import { cardNumber } from "./pitCards";
+import { ShotImage } from "@/components/Shots/ShotImage";
+import { shots } from "../../../content/shots";
 import styles from "./FeaturedList.module.css";
 import frame from "./PitLane.module.css";
 
@@ -97,8 +99,14 @@ export function FeaturedList({ items, total, dimmed = [] }: Props) {
                   <span className={frame.file}>{item.file}</span>
                   <span className={frame.number}>{number}</span>
                 </div>
-                {/* TODO(content): replace this box with real screenshots of the project. */}
-                <div aria-hidden="true" className={styles.placeholder} />
+                {shots[item.slug] ? (
+                  <ShotImage
+                    shot={shots[item.slug]![0]!}
+                    className={`${styles.placeholder} ${styles.cover}`}
+                  />
+                ) : (
+                  <div aria-hidden="true" className={styles.placeholder} />
+                )}
                 <div className={styles.body}>
                   <h3 className={styles.name}>{item.title}</h3>
                   <div className={styles.sub}>{item.subtitle}</div>

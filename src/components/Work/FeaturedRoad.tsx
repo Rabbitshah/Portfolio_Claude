@@ -5,6 +5,8 @@ import type { KeyboardEvent, ReactNode } from "react";
 import { Dialog } from "radix-ui";
 import type { FeaturedProject } from "@/lib/content";
 import { markArrival, prefersStill } from "./arrival";
+import { ShotImage } from "@/components/Shots/ShotImage";
+import { shots } from "../../../content/shots";
 import styles from "./FeaturedRoad.module.css";
 
 // A project on the road. Featured ones open their exploded view; the rest carry a link if they
@@ -230,15 +232,22 @@ export function FeaturedRoad({ items, children, dimmed = [] }: Props) {
                     <span className={styles.dotGreen} />
                     <span className={styles.file}>{item.file}</span>
                   </div>
-                  <div className={styles.chart}>
-                    {BARS.map((bar, i) => (
-                      <div
-                        key={i}
-                        className={bar.hot ? styles.barHot : styles.barCold}
-                        style={{ height: `${bar.height}%` }}
-                      />
-                    ))}
-                  </div>
+                  {shots[item.slug] ? (
+                    <ShotImage
+                      shot={shots[item.slug]![0]!}
+                      className={styles.shot}
+                    />
+                  ) : (
+                    <div className={styles.chart}>
+                      {BARS.map((bar, i) => (
+                        <div
+                          key={i}
+                          className={bar.hot ? styles.barHot : styles.barCold}
+                          style={{ height: `${bar.height}%` }}
+                        />
+                      ))}
+                    </div>
+                  )}
                   <div className={styles.body}>
                     <div className={styles.name}>{item.title}</div>
                     <div className={styles.sub}>{item.subtitle}</div>
@@ -313,6 +322,12 @@ export function FeaturedRoad({ items, children, dimmed = [] }: Props) {
                 <p className={`${styles.fade} ${styles.ticketStack}`}>
                   {selected?.stack.join(" · ")}
                 </p>
+                {selected && shots[selected.slug] && (
+                  <ShotImage
+                    shot={shots[selected.slug]![0]!}
+                    className={`${styles.fade} ${styles.ticketShot}`}
+                  />
+                )}
                 {selected?.summary && (
                   <p className={`${styles.fade} ${styles.ticketSub}`}>
                     {selected.summary}

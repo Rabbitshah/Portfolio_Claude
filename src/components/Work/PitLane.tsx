@@ -1,4 +1,6 @@
 import type { PitCardData } from "./pitCards";
+import { ShotImage } from "@/components/Shots/ShotImage";
+import { shots } from "../../../content/shots";
 import styles from "./PitLane.module.css";
 
 type Props = {
@@ -16,6 +18,9 @@ function CardContent({ card }: { card: PitCardData }) {
         <span className={styles.file}>{card.file}</span>
         <span className={styles.number}>{card.number}</span>
       </div>
+      {shots[card.slug] && (
+        <ShotImage shot={shots[card.slug]![0]!} className={styles.shot} />
+      )}
       <div className={styles.body}>
         <h4 className={styles.name}>{card.title}</h4>
         <div className={styles.sub}>{card.subtitle}</div>

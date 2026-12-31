@@ -653,25 +653,17 @@ export const explodedBoards: ExplodedBoardData[] = [
       },
       {
         name: "API client",
-        short: "token added, retried once",
-        what: "Adds the access token to every request. On a 401 it gets a new token and sends that request again.",
+        short: "calls the server",
+        what: "Sends every request to the server. It has code to add a token and retry once after a 401.",
         tech: ["Axios interceptors"],
         paths: ["client/src/services/api.js"],
       },
       {
         name: "REST API",
         short: "Express routes",
-        what: "Routes for sign-in, subjects, logs, backlog, progress and courses. Sign-in routes are rate limited.",
-        tech: [
-          "Node.js",
-          "Express",
-          "express-rate-limit",
-          "JWT: 15 min access, 7 day refresh",
-        ],
-        paths: [
-          "server/src/app.js",
-          "server/src/middleware/auth.middleware.js",
-        ],
+        what: "Routes for subjects, logs, backlog, progress and courses.",
+        tech: ["Node.js", "Express"],
+        paths: ["server/src/app.js"],
       },
       {
         name: "Backlog rules",
@@ -731,8 +723,8 @@ export const explodedBoards: ExplodedBoardData[] = [
     ],
     steps: [
       [0, "You press End Day on the Today screen."],
-      [1, "The API client adds your access token."],
-      [2, "Express checks the token."],
+      [1, "The API client sends the request."],
+      [2, "Express routes it to the right handler."],
       [3, "Each subject's missed or extra minutes update the backlog."],
       [4, "All changes are saved in one transaction."],
       [0, "The screen shows the new totals."],
