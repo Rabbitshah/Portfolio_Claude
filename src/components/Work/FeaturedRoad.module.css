@@ -403,6 +403,7 @@
   font: 600 14px var(--font-mono);
 }
 .actions {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -411,8 +412,14 @@
 .cta {
   display: inline-flex;
   align-items: center;
-  height: 50px;
-  padding: 0 24px;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 12px 24px;
+  line-height: 1.2;
+  text-align: center;
+  /* A label stays on one line; a second button drops below instead. */
+  white-space: nowrap;
   border-radius: 999px;
   background: var(--pp-accent);
   color: var(--pp-ink);
