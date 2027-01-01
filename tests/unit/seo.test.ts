@@ -54,7 +54,7 @@ describe("metadata is the same in both states apart from robots", () => {
       ...off,
       robots: undefined,
     });
-    expect(on.title).toBe("Maanav Shah — Full-stack engineer");
+    expect(on.title).toBe("Maanav Shah — Software Development Engineer");
     expect(on.description).toBe(site.intro);
     expect(on.alternates).toEqual({ canonical: "/" });
     expect(on.openGraph).toMatchObject({
@@ -149,7 +149,7 @@ describe("headline helpers", () => {
 
   it("the headline is the owner's sentence", () => {
     expect(site.headline).toBe(
-      "I build full-stack products that are fast, intelligent, and production-ready.",
+      "I build software products that are fast, intelligent, and production-ready.",
     );
   });
 

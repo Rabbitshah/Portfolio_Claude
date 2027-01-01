@@ -8,7 +8,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import type { ReactNode } from "react";
+import type { PointerEvent, ReactNode } from "react";
 import Link from "next/link";
 import { toggleTheme } from "@/lib/theme";
 import styles from "./IdTag.module.css";
@@ -33,9 +33,9 @@ function readReduce() {
 const readReduceOnServer = () => false;
 
 const LINES = {
-  a: ["FULL-STACK", "ENGINEER."],
+  a: ["SOFTWARE", "DEVELOPMENT", "ENGINEER."],
   b: [
-    "I build full-stack",
+    "I build software",
     "products that are fast,",
     "intelligent, and",
     "production-ready.",
@@ -90,10 +90,24 @@ function stepFor(next: DOMRect, viewHeight: number, cardBottom: number) {
   return passed < 0.5 ? 1 : 2;
 }
 
-/** `hero` is the home page: the full sentence first, one link, and steps driven by scroll. */
+// Straight cracks running out from the finger, with two broken rings.
+const CRACK = [
+  "M0 0L40-70L55-150L120-290",
+  "M0 0L95-35L150-90L300-130",
+  "M0 0L80 30L170 40L300 110",
+  "M0 0L45 95L110 180L130 300",
+  "M0 0L-30 100L-20 190L-80 300",
+  "M0 0L-95 50L-180 120L-300 150",
+  "M0 0L-100-20L-190-10L-300-70",
+  "M0 0L-50-85L-130-160L-150-300",
+  "M40-70L95-35L80 30L45 95L-30 100L-95 50L-100-20L-50-85Z",
+  "M55-150L150-90L170 40L110 180L-20 190L-180 120L-190-10L-130-160Z",
+].join("");
+
+/** `hero` is the home page: the big title first, one link, and steps driven by scroll. */
 export function IdTag({ hero = false }: { hero?: boolean }) {
   const [step, setStep] = useState(0);
-  const [text, setText] = useState<"a" | "b">(hero ? "b" : "a");
+  const [text, setText] = useState<"a" | "b">("a");
   const [gen, setGen] = useState(0);
   const [smashed, setSmashed] = useState(false);
   const [shake, setShake] = useState(false);
@@ -203,6 +217,53 @@ export function IdTag({ hero = false }: { hero?: boolean }) {
     tag.current?.reset();
   }, [rm]);
 
+  // Touch screens cannot fling the card, so a long press on the hero breaks the glass.
+  const [crack, setCrack] = useState<Spot | null>(null);
+  const hold = useRef<{
+    x: number;
+    y: number;
+    timer: ReturnType<typeof setTimeout>;
+  } | null>(null);
+
+  const endHold = useCallback(() => {
+    if (hold.current) clearTimeout(hold.current.timer);
+    hold.current = null;
+  }, []);
+  useEffect(() => endHold, [endHold]);
+
+  const breakByHold = useCallback(
+    (at: Spot) => {
+      endHold();
+      navigator.vibrate?.(30);
+      swapLine();
+      if (still.current) return;
+      setCrack(at);
+      setShake(true);
+      timers.current.push(
+        setTimeout(() => setShake(false), 460),
+        setTimeout(() => setCrack(null), 750),
+      );
+    },
+    [endHold, swapLine],
+  );
+
+  const onHoldStart = (event: PointerEvent<HTMLDivElement>) => {
+    if (!hero || !window.matchMedia?.(STILL_CARD).matches) return;
+    if ((event.target as Element).closest("a, button")) return;
+    const box = event.currentTarget.getBoundingClientRect();
+    const zoom = box.width / event.currentTarget.offsetWidth || 1;
+    const at = {
+      x: (event.clientX - box.left) / zoom,
+      y: (event.clientY - box.top) / zoom,
+    };
+    endHold();
+    hold.current = {
+      x: event.clientX,
+      y: event.clientY,
+      timer: setTimeout(() => breakByHold(at), 550),
+    };
+  };
+
   // One side of the card: whole, or in two halves while a smash lands.
   const card = (content: ReactNode) =>
     impact && !rm ? (
@@ -307,7 +368,32 @@ export function IdTag({ hero = false }: { hero?: boolean }) {
     <div
       className={hero ? `${styles.root} ${styles.hero}` : styles.root}
       data-id-tag=""
+      data-broken={hero && text === "b" ? "" : undefined}
+      data-at-top={step === 0 ? "" : undefined}
+      onPointerDown={onHoldStart}
+      onPointerMove={(event) => {
+        const h = hold.current;
+        if (h && Math.hypot(event.clientX - h.x, event.clientY - h.y) > 10)
+          endHold();
+      }}
+      onPointerUp={endHold}
+      // The browser cancels the pointer when the finger starts to scroll.
+      onPointerCancel={endHold}
+      onContextMenu={(event) => {
+        if (hero && window.matchMedia?.(STILL_CARD).matches)
+          event.preventDefault();
+      }}
     >
+      {crack && (
+        <svg
+          aria-hidden="true"
+          className={styles.crack}
+          style={{ left: crack.x - 300, top: crack.y - 300 }}
+          viewBox="-300 -300 600 600"
+        >
+          <path d={CRACK} />
+        </svg>
+      )}
       <div ref={stageRef} className={styles.stage}>
         <div className={styles.board}>
           <h1
@@ -362,11 +448,32 @@ export function IdTag({ hero = false }: { hero?: boolean }) {
 
       {rm && !hero && (
         <p className={styles.plain}>
-          I build full-stack products that are fast, intelligent, and
+          I build software products that are fast, intelligent, and
           production-ready.
         </p>
       )}
       <p className={styles.hint}>{hint}</p>
+      {hero && (
+        <button
+          type="button"
+          className={styles.holdHint}
+          // The keyboard has no press and hold, so Enter works it.
+          onClick={(event) => {
+            if (event.detail === 0) swapLine();
+          }}
+          onPointerDown={() => {
+            endHold();
+            hold.current = {
+              x: 0,
+              y: 0,
+              timer: setTimeout(() => breakByHold({ x: 160, y: 200 }), 550),
+            };
+          }}
+          onPointerMove={(event) => event.stopPropagation()}
+        >
+          {text === "a" ? "Press and hold to see more" : "Press and hold to go back"}
+        </button>
+      )}
       {!hero && (
         <div className={styles.controls}>
           <button

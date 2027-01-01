@@ -206,9 +206,9 @@ it("leaves ctrl, meta and alt shortcuts to the browser", () => {
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 
-it("is not a keyboard stop and ignores keys at 768px and below", () => {
+it("is not a keyboard stop and ignores keys at 899px and below", () => {
   vi.stubGlobal("matchMedia", (query: string) => ({
-    matches: query === "(max-width: 768px)",
+    matches: query === "(max-width: 899px)",
     media: query,
     addEventListener: () => {},
     removeEventListener: () => {},

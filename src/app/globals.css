@@ -833,3 +833,25 @@
     transform: scaleX(1);
   }
 }
+
+/* Large monitors: the design is drawn for laptop width, so it is scaled up instead of sitting
+   as a small box in the middle. It is on body, not html, so the theme circle (which lives on
+   html) keeps using screen pixels. Fullscreen (drive mode) is left at real size. */
+@media (min-width: 1700px) and (min-height: 850px) {
+  :root { --zoom: 1.2; }
+}
+@media (min-width: 1880px) and (min-height: 900px) {
+  :root { --zoom: 1.33; }
+}
+@media (min-width: 2300px) and (min-height: 1150px) {
+  :root { --zoom: 1.65; }
+}
+@media (min-width: 3200px) and (min-height: 1600px) {
+  :root { --zoom: 2.2; }
+}
+body {
+  zoom: var(--zoom, 1);
+}
+:root:fullscreen {
+  --zoom: 1;
+}

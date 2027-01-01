@@ -98,7 +98,7 @@ it("leaves a modified click to the browser", () => {
   expect(window.sessionStorage.getItem("arrival")).toBeNull();
 });
 
-it("is visually hidden, not removed, above 768px", () => {
+it("is visually hidden, not removed, above 899px", () => {
   const css = readFileSync(
     join(process.cwd(), "src/components/Work/FeaturedList.module.css"),
     "utf8",
@@ -108,7 +108,7 @@ it("is visually hidden, not removed, above 768px", () => {
   expect(base).not.toMatch(/display:\s*none|visibility:\s*hidden/);
   // Only the links are removed there, so the keyboard cannot reach them.
   expect(css).toMatch(
-    /@media not all and \(max-width: 768px\) \{\s*\.link \{\s*display: none;/,
+    /@media not all and \(max-width: 899px\) \{\s*\.link \{\s*display: none;/,
   );
 });
 

@@ -1,5 +1,5 @@
 /* The mobile featured cards, ported from docs/design/canvas/Mobile-Work.dc.html. Visible only at
-   768px and below (above that: visually hidden, still read by screen readers); the card frame
+   899px and below (above that: visually hidden, still read by screen readers); the card frame
    and window bar come from PitLane.module.css. The left rail continues into the pit lane
    section, so there is no vertical margin between the two. */
 .featureList {
@@ -14,7 +14,7 @@
   list-style: none;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 899px) {
   .featureList {
     position: static;
     width: auto;
@@ -46,7 +46,7 @@
   outline-offset: -4px;
   border-radius: 14px;
 }
-@media not all and (max-width: 768px) {
+@media not all and (max-width: 899px) {
   .link {
     display: none;
   }

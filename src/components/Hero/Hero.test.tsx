@@ -1,14 +1,13 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { site } from "@/lib/content";
 import { Hero } from "./Hero";
 
 const html = renderToStaticMarkup(<Hero />);
 
 describe("Hero", () => {
-  it("has one h1 that is the site headline, readable before any interaction", () => {
+  it("has one h1 with the big title, readable before any interaction", () => {
     expect(html.match(/<h1/g)).toHaveLength(1);
-    expect(html).toContain(`aria-label="${site.headline}"`);
+    expect(html).toContain('aria-label="SOFTWARE DEVELOPMENT ENGINEER."');
     expect(html).toContain('id="hero-title"');
   });
 

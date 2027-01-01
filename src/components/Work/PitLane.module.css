@@ -105,7 +105,7 @@
   font: 500 11.5px var(--font-mono);
   color: var(--muted);
 }
-@media (min-width: 769px) {
+@media (min-width: 900px) {
   .number {
     display: none;
   }
@@ -169,7 +169,7 @@
 }
 
 /* ---------- mobile gallery (docs/design/canvas/Mobile-Work.dc.html) ---------- */
-@media (max-width: 768px) {
+@media (max-width: 899px) {
   /* The rail carries on from the featured list above. */
   .lane {
     margin: 0 0 0 20px;

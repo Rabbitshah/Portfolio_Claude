@@ -35,3 +35,21 @@
     transition: height 0.45s cubic-bezier(0.3, 1.9, 0.5, 1);
   }
 }
+.cord[data-tucked] {
+  visibility: hidden;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cord {
+    transition:
+      opacity 0.25s,
+      visibility 0.25s;
+  }
+}
+/* On the broken, orange hero an orange cord would vanish. */
+:global(body:has([data-id-tag][data-broken])) .line {
+  background: var(--on-accent);
+}
+:global(body:has([data-id-tag][data-broken])) .knob {
+  border-color: var(--on-accent);
+}

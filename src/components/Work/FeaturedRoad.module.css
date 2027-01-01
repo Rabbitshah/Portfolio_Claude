@@ -320,7 +320,7 @@
   left: 50%;
   z-index: 51;
   width: min(760px, calc(100vw - 32px));
-  max-height: calc(100vh - 32px);
+  max-height: calc(100vh / var(--zoom, 1) - 32px);
   overflow: auto;
   transform: translate(-50%, -50%);
   filter: drop-shadow(0 30px 40px var(--pp-shadow));
@@ -387,9 +387,11 @@
   color: var(--pp-mute);
 }
 .facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  /* A long file name pushes the grid slot to the next line instead of running under it. */
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 36px;
+  row-gap: 12px;
   margin-top: 20px;
   padding-top: 16px;
   border-top: 1px dashed color-mix(in srgb, var(--pp-ink) 30%, transparent);
@@ -401,6 +403,7 @@
 .factValue {
   margin-top: 4px;
   font: 600 14px var(--font-mono);
+  overflow-wrap: anywhere;
 }
 .actions {
   flex-wrap: wrap;
@@ -590,7 +593,7 @@
 
 /* ---------- mobile gallery (docs/design/canvas/Mobile-Work.dc.html) ---------- */
 /* The road is replaced by FeaturedList; only the header stays. */
-@media (max-width: 768px) {
+@media (max-width: 899px) {
   .stage {
     height: auto;
   }
@@ -635,4 +638,22 @@
   border-radius: 10px;
   object-fit: cover;
   object-position: top;
+}
+
+/* The road is drawn smaller here, so the stage closes up under it. */
+@media (min-width: 900px) and (max-width: 1359px) {
+  .stage {
+    height: 800px;
+  }
+  .pill {
+    top: 732px;
+  }
+}
+@media (min-width: 900px) and (max-width: 1099px) {
+  .stage {
+    height: 720px;
+  }
+  .pill {
+    top: 650px;
+  }
 }

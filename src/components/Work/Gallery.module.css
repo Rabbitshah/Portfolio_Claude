@@ -1,5 +1,5 @@
-/* Above 768px every project is on the road, so the pit lane is for small screens only. */
-@media (min-width: 769px) {
+/* Above 899px every project is on the road, so the pit lane is for small screens only. */
+@media (min-width: 900px) {
   .narrowOnly {
     display: none;
   }

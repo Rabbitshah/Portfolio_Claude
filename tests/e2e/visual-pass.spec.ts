@@ -253,7 +253,7 @@ test("ID card: reduced motion offers the other line by button", async ({
   await page.getByRole("button", { name: "Show the other line" }).click();
   await expect(page.locator("h1")).toHaveAttribute(
     "aria-label",
-    "FULL-STACK ENGINEER.",
+    "I build software products that are fast, intelligent, and production-ready.",
   );
 });
 

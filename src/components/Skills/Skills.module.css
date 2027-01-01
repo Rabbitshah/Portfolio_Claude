@@ -138,13 +138,13 @@
   rotate: 0deg;
 }
 
-/* One chip every 60ms once the board is on screen. */
+/* One chip every 12ms once the board is on screen. */
 .card[data-pin="wait"] .chip {
   opacity: 0;
 }
 .card[data-pin="go"] .chip {
   animation: pinIn 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both;
-  animation-delay: calc(var(--i) * 60ms);
+  animation-delay: calc(var(--i) * 12ms);
 }
 @keyframes pinIn {
   from {

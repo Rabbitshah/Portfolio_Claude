@@ -499,12 +499,12 @@
   /* Pinned while the page scrolls through the explode. The title (180px) scrolls away under the
      76px menu first, which leaves the whole screen to the board, its buttons and the panel. */
   .canvas {
-    height: calc(max(760px, 100svh - 76px) + 180px);
+    height: calc(max(760px, 100svh / var(--zoom, 1) - 76px) + 180px);
   }
 
   /* The extra height is WIDE_SCROLL. */
   :global(html[data-js]) .track {
-    height: calc(max(760px, 100svh - 76px) + 880px);
+    height: calc(max(760px, 100svh / var(--zoom, 1) - 76px) + 880px);
   }
 
   :global(html[data-js]) .canvas {
@@ -538,7 +538,7 @@
   .scaler {
     transform-origin: 50% 0;
     transform: translateY(-28px)
-      scale(tan(atan2(min(625px, max(345px, 100svh - 415px)), 625px)));
+      scale(tan(atan2(min(625px, max(345px, 100svh / var(--zoom, 1) - 415px)), 625px)));
   }
 
   /* A closed board is flat, so it can sit higher than an open one. */

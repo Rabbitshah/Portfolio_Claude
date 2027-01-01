@@ -38,7 +38,7 @@ const BARS = [
 ] as const;
 
 // Same breakpoint as the CSS that swaps the road for FeaturedList.
-const NARROW = "(max-width: 768px)";
+const NARROW = "(max-width: 899px)";
 
 function subscribeNarrow(onChange: () => void): () => void {
   if (typeof window.matchMedia !== "function") return () => {};

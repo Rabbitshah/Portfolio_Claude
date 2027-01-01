@@ -44,16 +44,16 @@ export interface Site {
 
 export const site: Site = {
   name: "Maanav Shah",
-  role: "Full-stack engineer",
-  eyebrow: "Full-stack engineer · AI-integrated products",
+  role: "Software Development Engineer",
+  eyebrow: "Software Development Engineer · AI-integrated products",
   headline:
-    "I build full-stack products that are fast, intelligent, and production-ready.",
+    "I build software products that are fast, intelligent, and production-ready.",
   intro:
     "Recent CS graduate from Vadodara. I work across Django, FastAPI and Next.js, from background jobs to the UI, and I've co-authored research on neuroevolution.",
 
   // Hero paragraph. Owner confirmed 2026-12-26: keep the "cars, sports and technology" sentence.
   heroIntro:
-    "Full-stack engineer from Vadodara, working on backend and integrations at Praverse Tech. I like cars, sports and technology because they all reward the same thing: systems that run clean at speed.",
+    "Software Development Engineer from Vadodara, working on backend and integrations at Praverse Tech. I like cars, sports and technology because they all reward the same thing: systems that run clean at speed.",
 
   about: [
     "I finished my B.Tech in Computer Science at Parul University in 2026. I like owning a feature from the API and background jobs to the UI and the Docker setup. Most of my work sits where a normal web app meets AI: document pipelines, LLM chat, and evolutionary algorithms.",

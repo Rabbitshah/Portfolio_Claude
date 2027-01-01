@@ -19,9 +19,9 @@ vi.mock("@/env", () => ({
   },
 }));
 
-const LINE_A = "FULL-STACK ENGINEER.";
+const LINE_A = "SOFTWARE DEVELOPMENT ENGINEER.";
 const LINE_B =
-  "I build full-stack products that are fast, intelligent, and production-ready.";
+  "I build software products that are fast, intelligent, and production-ready.";
 
 function reduceMotion() {
   vi.stubGlobal("matchMedia", (query: string) => ({

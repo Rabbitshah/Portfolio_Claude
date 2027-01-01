@@ -8,6 +8,7 @@ const SECTION_IDS = [
   "about",
   "experience",
   "projects",
+  "research-preview",
   "certifications",
   "skills",
   "contact",
@@ -29,7 +30,11 @@ function useSectionInView(enabled: boolean): NavId | undefined {
       const hit = atEnd()
         ? "contact"
         : SECTION_IDS.find((id) => visible.has(id));
-      setSeen({ path: pathname, id: hit });
+      // The research teaser on the home page lights up the Research tab.
+      setSeen({
+        path: pathname,
+        id: hit === "research-preview" ? "research" : hit,
+      });
     };
     window.addEventListener("scroll", update, { passive: true });
     const observer = new IntersectionObserver(

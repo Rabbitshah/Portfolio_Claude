@@ -37,7 +37,7 @@ function startOf(link: HTMLElement): CSSProperties {
   } as CSSProperties;
 }
 
-// The small screen replacement for the 3D road: shown at 768px and below. Above that it is
+// The small screen replacement for the 3D road: shown at 899px and below. Above that it is
 // visually hidden, so screen readers get the projects while the road is aria-hidden. The card
 // links are display:none there, or keyboard focus would land on something invisible.
 export function FeaturedList({ items, total, dimmed = [] }: Props) {

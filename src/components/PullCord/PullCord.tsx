@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toggleTheme } from "@/lib/theme";
 import styles from "./PullCord.module.css";
 
@@ -12,6 +12,15 @@ export function PullCord() {
   const [drop, setDrop] = useState(0);
   const from = useRef<number | null>(null);
   const knob = useRef<HTMLSpanElement>(null);
+
+  // Away from the top of the page it tucks up, so it never hangs over the text.
+  const [tucked, setTucked] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setTucked(window.scrollY > 160);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   function release(pulled: boolean) {
     from.current = null;
@@ -25,6 +34,7 @@ export function PullCord() {
       className={styles.cord}
       aria-label="Pull down to switch day and night theme"
       data-held={drop > 0 || undefined}
+      data-tucked={tucked || undefined}
       // A click with no pointer behind it (detail 0) is the keyboard.
       onClick={(event) => {
         if (event.detail === 0) toggleTheme(knob.current);

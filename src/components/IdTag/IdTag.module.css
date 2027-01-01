@@ -41,11 +41,6 @@
   color: var(--ink);
 }
 
-.titleA {
-  font-weight: 700;
-  font-size: 128px;
-  line-height: 0.9;
-}
 
 .titleB {
   font-weight: 600;
@@ -480,7 +475,7 @@
 .hi {
   position: absolute;
   left: 80px;
-  top: 640px;
+  top: 510px;
   display: inline-flex;
   align-items: center;
   min-height: 60px;
@@ -537,10 +532,6 @@
     position: static;
     width: auto;
     height: auto;
-  }
-
-  .hero .titleA {
-    font-size: clamp(40px, 13vw, 128px);
   }
 
   .hero .titleB {
@@ -604,5 +595,106 @@
 
   .hero .role {
     font-size: 13px;
+  }
+}
+
+/* Broken glass: the whole hero turns orange, edge to edge, and shows the other line. */
+.hero {
+  position: relative;
+}
+.hero[data-broken] {
+  --ink: var(--on-accent);
+  --muted: var(--on-accent);
+  color: var(--on-accent);
+  background: var(--accent);
+  box-shadow: 0 0 0 100vmax var(--accent);
+  clip-path: inset(0 -100vmax);
+}
+.hero[data-broken] .last {
+  color: #fff;
+}
+.hero[data-broken] .hi {
+  background: var(--on-accent);
+  color: var(--accent);
+}
+:global(html[data-theme="light"]) .hero[data-broken] .hi {
+  color: #fff;
+}
+.hero[data-broken][data-at-top] .rope {
+  stroke: var(--on-accent);
+}
+
+.holdHint {
+  display: none;
+}
+.crack {
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  z-index: 9;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  animation: crackOut 0.75s ease-out forwards;
+}
+@keyframes crackOut {
+  from {
+    opacity: 1;
+    transform: scale(0.3);
+  }
+  35% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 1099px), (hover: none) {
+  .hero {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .holdHint {
+    display: block;
+    margin: 20px auto 0;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px dashed var(--ink);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font: 500 12px var(--font-mono);
+    touch-action: manipulation;
+  }
+}
+
+/* Syne is very wide: "DEVELOPMENT" has to stop short of the hanging card. */
+.titleA {
+  font-weight: 700;
+  font-size: 74px;
+  line-height: 1.02;
+}
+@media (max-width: 1099px), (hover: none) {
+  .hero .titleA {
+    font-size: clamp(22px, 7vw, 74px);
+  }
+  .hero {
+    padding-top: 84px;
+  }
+}
+/* On phones the title has to stay the biggest thing: Syne is too wide for that, Inter is not. */
+@media (max-width: 599px) {
+  .hero .titleA {
+    font-family: var(--font-sans);
+    font-weight: 900;
+    font-size: 10.4vw;
+    letter-spacing: -0.02em;
+  }
+  .hero .titleB {
+    font-size: 6.4vw;
   }
 }

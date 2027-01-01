@@ -11,7 +11,7 @@ test("the head has the title, description, canonical, Open Graph and Twitter tag
   const meta = (selector: string) =>
     page.locator(selector).first().getAttribute("content");
 
-  await expect(page).toHaveTitle("Maanav Shah — Full-stack engineer");
+  await expect(page).toHaveTitle("Maanav Shah — Software Development Engineer");
   expect(await meta('meta[name="description"]')).toContain(
     "Recent CS graduate",
   );
@@ -19,7 +19,7 @@ test("the head has the title, description, canonical, Open Graph and Twitter tag
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
 
   expect(await meta('meta[property="og:title"]')).toBe(
-    "Maanav Shah — Full-stack engineer",
+    "Maanav Shah — Software Development Engineer",
   );
   expect(await meta('meta[property="og:type"]')).toBe("website");
   expect(await meta('meta[property="og:image"]')).toContain("/opengraph-image");
@@ -39,7 +39,7 @@ test("JSON-LD is a Person and no tag carries employer details", async ({
   expect(data).toMatchObject({
     "@type": "Person",
     name: "Maanav Shah",
-    jobTitle: "Full-stack engineer",
+    jobTitle: "Software Development Engineer",
     address: { addressLocality: "Vadodara", addressCountry: "India" },
   });
   expect(data.sameAs).toHaveLength(2);
